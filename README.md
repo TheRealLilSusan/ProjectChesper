@@ -10,4 +10,4 @@ It also shows a rating chart for the last 30 days or 3 months, per time control,
 
 **Timed puzzles** loads puzzles from the Lichess puzzle database, which Lichess publishes under CC0. Each puzzle gets a little harder and the clock gets shorter.
 
-The marble boards are drawn in the browser with SVG filters, so there are no image files.
+The marble boards are drawn in the browser with SVG filters, so there are no image files. The pieces are the cburnett set (GPLv2+) with added lighting filters that give them a shaded 3D look; the "3D pieces" button switches back to the flat originals.
