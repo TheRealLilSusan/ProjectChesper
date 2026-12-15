@@ -266,6 +266,48 @@ html[data-tab="px"] .hero h1 br,html[data-tab="rush"] .hero h1 br{display:none}
 .opbar .w{background:var(--win)}.opbar .d{background:var(--draw)}.opbar .l{background:var(--loss)}
 .oplead{margin-top:12px;max-width:66ch;font-weight:500}
 @media(max-width:800px){.opgrid{grid-template-columns:minmax(0,1fr)}.goalnum .big{font-size:52px}.streaks b{font-size:30px}.strip{gap:2px}}
+.rbox{position:relative}
+.fx{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:5}
+.fxi{position:absolute;text-align:center;font-stretch:125%;font-weight:900;color:var(--ink)}
+.fxi.pts{font-size:44px;color:var(--brass);text-shadow:0 2px 0 rgba(0,0,0,.25);animation:fxup 1.1s ease-out forwards}
+.fxi.pts small{font-size:.5em;margin-left:4px}
+.fxi.banner,.fxi.level,.fxi.badge,.fxi.bad{background:var(--band);color:var(--bandink);padding:14px 26px;border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:fxpop 1.9s ease-out forwards;display:flex;flex-direction:column;gap:2px;min-width:200px}
+.fxi b{font-size:26px;line-height:1.1}
+.fxi span{font-stretch:100%;font-weight:600;font-size:16px;color:var(--bandsoft)}
+.fxi.level{border-bottom:4px solid var(--brass)}
+.fxi.level span{color:var(--brassfill);font-stretch:125%;font-weight:900;font-size:30px}
+.fxi.badge{border-left:6px solid var(--brass);top:12px}
+.fxi.bad{background:var(--loss);color:#fff}
+@keyframes fxup{0%{opacity:0;transform:translateY(20px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.08)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+@keyframes fxpop{0%{opacity:0;transform:scale(.7)}12%{opacity:1;transform:scale(1.05)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.98)}}
+@media(prefers-reduced-motion:reduce){.fxi{animation:fxfade 1.6s linear forwards!important}@keyframes fxfade{0%,80%{opacity:1}100%{opacity:0}}}
+.hud4{grid-template-columns:1.5fr 1fr 1fr 1fr;margin-bottom:8px}
+.hud4 b{font-size:34px}.hud4 b.hearts{font-size:24px;line-height:34px}
+.hud4 b small{font-size:.45em;margin-left:3px;color:var(--brass);font-weight:900}
+.hud4 .hot b{color:var(--brass)}
+.lvl{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:15px;color:var(--soft)}
+.lvl b{color:var(--ink)}
+.lvbar{flex:1;height:6px;background:var(--line);max-width:200px}
+.lvbar i{display:block;height:100%;background:var(--brass);transition:width .4s}
+.modes{display:grid;gap:10px;margin:14px 0}
+.mode{display:grid;gap:4px;text-align:left;border:1px solid var(--line);border-radius:2px;background:var(--paper);color:var(--ink);padding:14px 16px;cursor:pointer;font:inherit}
+.mode:hover{border-color:var(--ink)}
+.mode b{font-stretch:125%;font-weight:900;font-size:22px}
+.mode span{font-size:15px;color:var(--soft)}
+.mode em{font-style:normal;font-weight:700;font-size:14px;color:var(--brass)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.bdg{border:1px dashed var(--line);padding:10px 12px;border-radius:2px;opacity:.6}
+.bdg b{display:block;font-size:15px}
+.bdg span{font-size:13px;color:var(--soft)}
+.bdg.got{border:1px solid var(--brass);background:color-mix(in srgb,var(--brassfill) 30%,transparent);opacity:1}
+.bdg.new{box-shadow:0 0 0 2px var(--brass)}
+.final{margin:6px 0 14px}
+.final .big{display:block;font-stretch:125%;font-weight:900;font-size:72px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.final .lbl{color:var(--soft)}
+.rec{font-style:normal;background:var(--brass);color:var(--bg);font-size:12px;font-weight:800;padding:2px 6px;border-radius:2px;margin-left:6px;vertical-align:middle}
+.endhud{grid-template-columns:repeat(3,minmax(0,1fr))}
+details.runlog summary{cursor:pointer;font-weight:600;padding:8px 0}
+@media(max-width:800px){.hud4 b{font-size:24px}.hud4 b.hearts{font-size:15px;line-height:24px;letter-spacing:0}.hud4 div{padding-left:10px}.final .big{font-size:56px}.fxi.pts{font-size:34px}.fxi b{font-size:20px}}
 </style>
 </head>
 <body>
@@ -2277,7 +2319,10 @@ const Snd = (() => {
     done:    (c,t) => { tone(c,t,880,.25,.07,'sine'); tone(c,t+.11,1319,.35,.07,'sine'); },
     good:    (c,t) => { [659,880,1319].forEach((f,i) => tone(c,t+i*.08,f,.3,.09,'sine')); },
     tick:    (c,t) => tone(c,t,1100,.06,.05,'sine'),
-    start:   (c,t) => { tone(c,t,523,.18,.08,'triangle'); tone(c,t+.14,784,.28,.08,'triangle'); }
+    start:   (c,t) => { tone(c,t,523,.18,.08,'triangle'); tone(c,t+.14,784,.28,.08,'triangle'); },
+    combo:   (c,t) => { [523,659,784,1047,1319].forEach((f,i) => tone(c,t+i*.05,f,.14,.08,'square')); },
+    level:   (c,t) => { [523,659,784].forEach((f,i) => tone(c,t+i*.11,f,.22,.1,'triangle')); tone(c,t+.36,1047,.6,.12,'triangle'); tone(c,t+.36,1319,.6,.06,'sine'); },
+    badge:   (c,t) => { tone(c,t,1568,.12,.07,'sine'); tone(c,t+.09,2093,.35,.07,'sine'); }
   };
   return {
     get on(){ return on; },
@@ -2931,9 +2976,40 @@ async function pxMove(uci){
 /* ---------- puzzles vs the clock (puzzles from Lichess, CC0) ---------- */
 const TIERS = ['easiest','easier','normal','harder','hardest'];
 const TIERNAME = {easiest:'easiest', easier:'easy', normal:'medium', harder:'hard', hardest:'hardest'};
-const RU = {on:false, k:0, lives:3, score:0, p:null, step:0, fen:null, deadline:0, limit:0, pf:null, log:[], busy:false, raf:0, tick:0, pb:null, gen:0};
+const RU = {on:false, mode:'survival', k:0, lives:3, score:0, pts:0, combo:0, bestCombo:0, hints:2, boosts:1, hintUsed:false, noHintRun:0, p:null, step:0, fen:null, deadline:0, limit:0, end:0, t0:0, fastest:null, pf:null, log:[], newAch:[], busy:false, raf:0, tick:0, pb:null, gen:0};
+const MODES = {
+  survival: {name:'Survival', short:'Survival', desc:'3 lives. Puzzles get harder and the clock gets shorter as you go. A 5-puzzle combo wins back a life.'},
+  sprint: {name:'3-minute sprint', short:'Sprint', desc:'One 3-minute clock for the whole run and no lives. A wrong move costs 10 seconds. Solve as many as you can.'}
+};
+const LEVELS = ['Pawn','Knight','Bishop','Rook','Queen','King','Grandmaster'];
+const ACH = [
+  ['first','First solve','Solve your first puzzle'],
+  ['combo5','On fire','Solve 5 in a row'],
+  ['combo10','Unstoppable','Solve 10 in a row'],
+  ['speed','Lightning','Solve a puzzle in under 5 seconds'],
+  ['queen','Queen level','Reach Queen level in one run'],
+  ['gm','Grandmaster','Reach Grandmaster level in one run'],
+  ['pts5k','5,000 club','Score 5,000 points in one run'],
+  ['nohint','No help needed','Solve 10 in one run without a hint'],
+  ['sprint15','Sprinter','Solve 15 in a 3-minute sprint']
+];
+function levelOf(n){ return Math.min(LEVELS.length-1, Math.floor(n/4)); }
+function multOf(c){ return c>=8 ? 3 : c>=5 ? 2 : c>=3 ? 1.5 : 1; }
 function tierFor(k){ return TIERS[Math.min(4, Math.floor(k/4))]; }
 function limitFor(k){ return Math.max(15, 60 - k*5); }
+function bestsGet(){ return store.get('ct:rush2') || {survival:{pts:0, solved:Math.max(0, +store.get('ct:rushbest')||0), combo:0}, sprint:{pts:0, solved:0, combo:0}}; }
+function achGet(){ return store.get('ct:ach') || {}; }
+function unlock(id){
+  const A = achGet(); if(A[id]) return;
+  A[id] = Date.now(); store.set('ct:ach', A);
+  const a = ACH.find(x => x[0]===id); RU.newAch.push(id);
+  fx('<b>Badge unlocked</b><span>'+esc(a[1])+'</span>', 'badge'); Snd.play('badge', .25);
+}
+function fx(html, kind){
+  const el = $('#rfx'); if(!el) return;
+  const d = document.createElement('div'); d.className = 'fxi '+(kind||''); d.innerHTML = html;
+  el.appendChild(d); setTimeout(() => d.remove(), kind==='pts' ? 1100 : 1900);
+}
 function normPuzzle(j){
   const p = j && j.puzzle; if(!p) throw new Error('Lichess sent a puzzle this page could not read.');
   let fen = p.fen, last = p.lastMove;
@@ -2953,56 +3029,98 @@ async function fetchPuzzle(k){
   }
 }
 function prefetch(k){ const p = fetchPuzzle(k); p.catch(() => {}); return {k, p}; }
+function diffK(){ return RU.mode==='sprint' ? RU.score : RU.k; }
 const THEME_NAMES = {mateIn1:'mate in 1', mateIn2:'mate in 2', mateIn3:'mate in 3', mateIn4:'mate in 4', fork:'fork', pin:'pin', skewer:'skewer', hangingPiece:'hanging piece', discoveredAttack:'discovered attack', backRankMate:'back-rank mate', sacrifice:'sacrifice', endgame:'endgame', middlegame:'middlegame', opening:'opening', advantage:'win material', crushing:'crushing', promotion:'promotion', deflection:'deflection', attraction:'attraction', trappedPiece:'trapped piece', doubleCheck:'double check', defensiveMove:'defensive move', quietMove:'quiet move', capturingDefender:'remove the defender', exposedKing:'exposed king', kingsideAttack:'kingside attack', queensideAttack:'queenside attack', interference:'interference', intermezzo:'in-between move', zugzwang:'zugzwang', xRayAttack:'x-ray', clearance:'clearance', smotheredMate:'smothered mate', enPassant:'en passant', castling:'castling', underPromotion:'underpromotion'};
 function renderRush(){
   const el = $('#rush');
   if(!RU.pb){
-    el.innerHTML = '<section style="margin-top:0"><div class="drill"><div><div class="boardbox"><div class="board" id="rboard"></div></div><div class="timer" id="rtimer"><i id="rbar"></i></div></div><div class="side" id="rside"></div></div></section>';
+    el.innerHTML = '<section style="margin-top:0"><div class="drill"><div><div class="boardbox rbox"><div class="board" id="rboard"></div><div class="fx" id="rfx" aria-live="polite"></div></div><div class="timer" id="rtimer"><i id="rbar"></i></div></div><div class="side" id="rside"></div></div></section>';
     RU.pb = PlayBoard($('#rboard')); RU.pb.onMove = rushMove;
     RU.pb.promo = (from, to) => { const exp = RU.p && RU.p.sol[RU.step]; return exp && exp.slice(0,4)===from+to && exp[4] ? exp[4] : 'q'; };
   }
   if(!RU.on) rushIdle();
 }
+function badgesHtml(highlight){
+  const A = achGet();
+  return '<div class="badges">'+ACH.map(([id, name, how]) => '<div class="bdg'+(A[id]?' got':'')+(highlight && highlight.includes(id)?' new':'')+'" title="'+esc(how)+'"><b>'+esc(name)+'</b><span>'+esc(how)+'</span></div>').join('')+'</div>';
+}
 function rushIdle(over){
-  const best = store.get('ct:rushbest') || 0;
+  const B = bestsGet(), A = achGet(), got = ACH.filter(a => A[a[0]]).length;
   RU.pb.set(over && RU.fen ? RU.fen : 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', {flip: !!(over && RU.fen && RU.fen.split(' ')[1]==='b'), side:null, extra: over ? RU.pb.extra : {arrows:[{uci:'h5f7', good:true}]}});
   $('#rbar').style.width = '100%'; $('#rtimer').classList.remove('low');
   let h = '';
   if(over){
-    h += '<h3>'+(over==='lives'?'Out of lives':'Run over')+'</h3><p style="font-size:20px;margin:8px 0">You solved <b>'+RU.score+'</b> puzzle'+(RU.score===1?'':'s')+'.'+(RU.score>0 && RU.score>=best ? ' That\'s your best yet.' : ' Your best is '+best+'.')+'</p>';
-    h += '<div class="runlog">'+RU.log.map((x, i) => '<div>'+(x.ok?'<span class="ok" aria-label="Solved">✓</span>':'<span class="no" aria-label="Missed">✗</span>')+' Puzzle '+(i+1)+', rated '+esc(x.rating)+'. <a href="https://lichess.org/training/'+esc(encodeURIComponent(x.id))+'" target="_blank" rel="noopener">see it on Lichess</a></div>').join('')+'</div>';
-    h += '<div class="row2" style="margin-top:14px"><button type="button" class="sbtn pri" id="rstart">Play again</button></div>';
+    const m = RU.mode, b = B[m], rec = RU.rec || {};
+    h += '<p class="sub">'+esc(MODES[m].name)+', '+esc(over==='lives'?'out of lives':over==='time'?'time is up':'run ended')+'</p>'+
+      '<div class="final"><span class="big">'+RU.pts.toLocaleString()+'</span><span class="lbl">points'+(rec.pts?' <b class="rec">New best</b>':'')+'</span></div>'+
+      '<div class="hud endhud"><div><b>'+RU.score+'</b><span>solved'+(rec.solved?' <i class="rec">best</i>':'')+'</span></div><div><b>'+RU.bestCombo+'</b><span>best combo'+(rec.combo?' <i class="rec">best</i>':'')+'</span></div><div><b>'+(RU.fastest!=null ? RU.fastest.toFixed(1)+'s' : '–')+'</b><span>fastest</span></div></div>'+
+      '<p>You reached <b>'+LEVELS[levelOf(RU.score)]+'</b> level. Your best '+esc(MODES[m].short.toLowerCase())+' score is '+b.pts.toLocaleString()+' points.</p>';
+    if(RU.newAch.length) h += '<h3 style="margin-top:16px">New badges</h3>'+'<div class="badges">'+RU.newAch.map(id => { const a = ACH.find(x => x[0]===id); return '<div class="bdg got new"><b>'+esc(a[1])+'</b><span>'+esc(a[2])+'</span></div>'; }).join('')+'</div>';
+    h += '<details class="runlog"><summary>Puzzles in this run</summary>'+RU.log.map((x, i) => '<div>'+(x.ok?'<span class="ok" aria-label="Solved">✓</span>':'<span class="no" aria-label="Missed">✗</span>')+' Puzzle '+(i+1)+', rated '+esc(x.rating)+(x.ok?', +'+x.pts+' points':'')+'. <a href="https://lichess.org/training/'+esc(encodeURIComponent(x.id))+'" target="_blank" rel="noopener">See it on Lichess</a></div>').join('')+'</details>';
+    h += '<div class="row2" style="margin-top:14px"><button type="button" class="sbtn pri" id="rstart" data-mode="'+m+'">Play again</button><button type="button" class="sbtn" data-mode="'+(m==='survival'?'sprint':'survival')+'">Try '+esc(MODES[m==='survival'?'sprint':'survival'].name)+'</button></div>';
   } else {
-    h += '<h3>Timed puzzles</h3><p>Solve as many puzzles as you can. You have <b>3 lives</b>. Each puzzle gets a bit harder and the clock gets shorter: 60 seconds for the first, then 5 seconds less each time, down to 15.</p>'+
-      '<p class="sub">Click or drag pieces to move. A wrong move or running out of time costs a life.'+(best ? ' Your best so far: <b>'+best+'</b>.' : '')+'</p>'+
-      '<div class="row2" style="margin-top:12px"><button type="button" class="sbtn pri" id="rstart">Start</button></div><p class="sub" style="margin-top:12px">Puzzles come from the Lichess puzzle database, which is free for anyone to use.</p>';
+    h += '<h3>Puzzle run</h3><p>Pick a mode. Fast solves and long combos score more points, and every 4 solves takes you up a level, from Pawn to Grandmaster.</p>'+
+      '<div class="modes">'+Object.keys(MODES).map((m, i) => '<button type="button" class="mode" '+(i===0?'id="rstart" ':'')+'data-mode="'+m+'"><b>'+esc(MODES[m].name)+'</b><span>'+esc(MODES[m].desc)+'</span><em>'+(B[m].pts ? 'Best: '+B[m].pts.toLocaleString()+' points, '+B[m].solved+' solved' : 'No runs yet')+'</em></button>').join('')+'</div>'+
+      '<p class="sub">Scoring: points for the puzzle\'s rating, plus a speed bonus, times your combo (1.5x at 3 in a row, 2x at 5, 3x at 8). You get 2 hints per run; a hinted puzzle scores half.</p>'+
+      '<h3 style="margin-top:18px">Badges <span class="sub" style="font-size:15px;font-weight:500">'+got+' of '+ACH.length+'</span></h3>'+badgesHtml()+
+      '<p class="sub" style="margin-top:12px">Puzzles come from the Lichess puzzle database, which is free for anyone to use.</p>';
   }
   $('#rside').innerHTML = h;
-  $('#rstart').onclick = rushStart;
+  $('#rside').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => rushStart(b.dataset.mode));
 }
-function rushStart(){
-  Object.assign(RU, {on:true, k:0, lives:3, score:0, log:[], busy:false, p:null, gen: RU.gen+1});
+function rushStart(mode){
+  mode = MODES[mode] ? mode : 'survival';
+  Object.assign(RU, {on:true, mode, k:0, lives:3, score:0, pts:0, combo:0, bestCombo:0, hints:2, boosts: mode==='survival'?1:0, noHintRun:0, fastest:null, log:[], newAch:[], rec:null, busy:false, p:null, pf:null, gen: RU.gen+1});
+  RU.end = mode==='sprint' ? performance.now() + 180000 : 0;
   RU.pf = prefetch(0);
   Snd.play('start');
+  fx('<b>'+esc(MODES[mode].name)+'</b><span>Go!</span>', 'banner');
   rushNext();
   const bx = $('#rboard').getBoundingClientRect(); if(bx.top < 0 || bx.bottom > innerHeight) $('#rush').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth', block:'start'});
 }
+function clockText(){
+  if(RU.mode==='sprint'){ const s = Math.max(0, Math.ceil((RU.end - performance.now())/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  return String(RU.limit||60);
+}
 function hud(){
-  return '<div class="hud"><div><b>'+RU.score+'</b><span>Solved</span></div><div><b class="hearts" aria-label="'+RU.lives+' lives left">'+'♥'.repeat(RU.lives)+'<span style="opacity:.25">'+'♥'.repeat(3-RU.lives)+'</span></b><span>Lives</span></div><div><b id="rsec">'+(RU.limit||60)+'</b><span>Seconds</span></div></div>';
+  const mult = multOf(RU.combo);
+  const third = RU.mode==='sprint' ? '<div><b>'+RU.score+'</b><span>solved</span></div>' :
+    '<div><b class="hearts" aria-label="'+RU.lives+' lives left">'+'♥'.repeat(RU.lives)+'<span style="opacity:.25">'+'♥'.repeat(3-RU.lives)+'</span></b><span>lives</span></div>';
+  const lv = levelOf(RU.score), into = RU.score - lv*4, top = lv===LEVELS.length-1;
+  return '<div class="hud hud4"><div><b id="rpts">'+RU.pts.toLocaleString()+'</b><span>points</span></div>'+
+    '<div class="'+(RU.combo>=3?'hot':'')+'"><b>'+RU.combo+(mult>1?'<small>'+mult+'x</small>':'')+'</b><span>combo</span></div>'+third+
+    '<div><b id="rsec">'+clockText()+'</b><span>'+(RU.mode==='sprint'?'left':'seconds')+'</span></div></div>'+
+    '<div class="lvl"><span><b>'+LEVELS[lv]+'</b> level'+(top ? '' : ', '+(4-into)+' more to '+LEVELS[lv+1])+'</span><span class="lvbar"><i style="width:'+(top?100:25*into)+'%"></i></span></div>';
 }
 function rushSide(body){
   const p = RU.p;
-  const th = p ? p.themes.map(t => THEME_NAMES[t]).filter(Boolean).slice(0, 2) : [];
-  $('#rside').innerHTML = hud()+(p ? '<p class="sub">Puzzle '+(RU.k+1)+', '+TIERNAME[tierFor(RU.k)]+', rated '+esc(p.rating)+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>' : '')+(body||'')+
-    (RU.on ? '<div class="row2" style="margin-top:12px"><button type="button" class="sbtn" id="rquit">End run</button></div>' : '');
+  $('#rside').innerHTML = hud()+(p ? '<p class="sub">Puzzle '+(RU.k+1)+', '+TIERNAME[tierFor(diffK())]+', rated '+esc(p.rating)+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>' : '')+(body||'')+
+    (RU.on ? '<div class="row2" style="margin-top:12px">'+
+      (p && !RU.busy ? '<button type="button" class="sbtn" id="rhint"'+(RU.hints&&!RU.hintUsed?'':' disabled')+'>Hint ('+RU.hints+' left)</button>'+(RU.mode==='survival'?'<button type="button" class="sbtn" id="rboost"'+(RU.boosts?'':' disabled')+'>+15 seconds ('+RU.boosts+')</button>':'') : '')+
+      '<button type="button" class="sbtn" id="rquit">End run</button></div>' : '');
   const q = $('#rquit'); if(q) q.onclick = () => rushOver('quit');
+  const hb = $('#rhint'); if(hb) hb.onclick = useHint;
+  const bb = $('#rboost'); if(bb) bb.onclick = useBoost;
+}
+function useHint(){
+  if(!RU.on || RU.busy || !RU.p || !RU.hints || RU.hintUsed) return;
+  RU.hints--; RU.hintUsed = true;
+  const exp = RU.p.sol[RU.step];
+  RU.pb.extra = {hl:[exp.slice(0,2)], good:true}; RU.pb.draw();
+  rushSide('<p>Move the highlighted piece. This puzzle now scores half points.</p>');
+}
+function useBoost(){
+  if(!RU.on || RU.busy || !RU.p || !RU.boosts || RU.mode!=='survival') return;
+  RU.boosts--; RU.deadline += 15000; RU.limit += 15;
+  fx('<b>+15 seconds</b>', 'banner'); Snd.play('promote');
+  rushSide('<p>Find the best move.</p>');
 }
 async function rushNext(){
   const gen = RU.gen;
-  RU.p = null; rushSide('<p class="sub">Getting a puzzle from Lichess…</p>');
+  RU.p = null; RU.hintUsed = false; rushSide('<p class="sub">Getting a puzzle from Lichess…</p>');
   let p;
   try{
-    if(!RU.pf || RU.pf.k!==RU.k) RU.pf = prefetch(RU.k);
+    if(!RU.pf) RU.pf = prefetch(diffK());
     p = await RU.pf.p;
   }catch(e){
     if(gen!==RU.gen) return;
@@ -3011,22 +3129,25 @@ async function rushNext(){
     $('#rretry').onclick = rushNext; return;
   }
   if(gen!==RU.gen || !RU.on) return;
-  RU.pf = prefetch(RU.k+1);
+  RU.pf = prefetch(diffK()+1);
   RU.p = p; RU.step = 0; RU.fen = p.fen; RU.busy = false;
   const side = p.fen.split(' ')[1];
   RU.pb.set(p.fen, {flip: side==='b', side, extra: {hl: p.last ? [p.last.slice(0,2), p.last.slice(2,4)] : null, chk: checkSq(new Chess(p.fen))}});
-  RU.limit = limitFor(RU.k); RU.deadline = performance.now() + RU.limit*1000; RU.tick = RU.limit;
-  rushSide('<p>Find the best move.'+(RU.k>0 && RU.k%4===0 && RU.k<=16 ? ' <b>Puzzles just got harder.</b>' : '')+'</p>');
+  RU.t0 = performance.now();
+  if(RU.mode==='survival'){ RU.limit = limitFor(RU.k); RU.deadline = RU.t0 + RU.limit*1000; RU.tick = RU.limit; }
+  else { RU.limit = 180; RU.deadline = RU.end; RU.tick = Math.ceil((RU.end - RU.t0)/1000); }
+  rushSide('<p>Find the best move.</p>');
   cancelAnimationFrame(RU.raf); RU.raf = requestAnimationFrame(rushTick);
 }
 function rushTick(){
   if(!RU.on || !RU.p || !RU.raf) return;
-  const left = Math.max(0, RU.deadline - performance.now()), sec = Math.ceil(left/1000);
-  const bar = $('#rbar'); if(bar) bar.style.width = (100*left/(RU.limit*1000)).toFixed(2)+'%';
-  const t = $('#rtimer'); if(t) t.classList.toggle('low', left < 5000);
-  const s = $('#rsec'); if(s) s.textContent = sec;
+  const now = performance.now(), left = Math.max(0, RU.deadline - now), sec = Math.ceil(left/1000);
+  const span = RU.mode==='sprint' ? 180000 : RU.limit*1000;
+  const bar = $('#rbar'); if(bar) bar.style.width = Math.min(100, 100*left/span).toFixed(2)+'%';
+  const t = $('#rtimer'); if(t) t.classList.toggle('low', left < (RU.mode==='sprint' ? 15000 : 5000));
+  const s = $('#rsec'); if(s) s.textContent = clockText();
   if(sec < RU.tick){ RU.tick = sec; if(sec <= 5 && sec > 0) Snd.play('tick'); }
-  if(left <= 0){ rushMiss('time'); return; }
+  if(left <= 0){ if(RU.mode==='sprint') rushOver('time'); else rushMiss('time'); return; }
   RU.raf = requestAnimationFrame(rushTick);
 }
 function stopClock(){ cancelAnimationFrame(RU.raf); RU.raf = 0; }
@@ -3038,11 +3159,13 @@ function rushMove(uci){
   const fen0 = RU.fen;
   RU.fen = c.fen();
   if(!ok){
-    RU.busy = true; stopClock();
+    RU.busy = true;
+    if(RU.mode==='survival') stopClock();
     RU.pb.set(c.fen(), {side:null, extra:{hl:[mv.from, mv.to], bad:true, chk: checkSq(c)}, anim:{from:mv.from, to:mv.to}});
     sanSound(mv.san); Snd.play('blunder', .15);
     setTimeout(() => { if(gen!==RU.gen) return; RU.fen = fen0; RU.pb.set(fen0, {side:null, extra:{arrows:[{uci:exp, good:true}]}}); }, 700);
-    setTimeout(() => { if(gen===RU.gen) rushMiss('wrong', true); }, 1700);
+    setTimeout(() => { if(gen===RU.gen) rushMiss('wrong', true); }, 1500);
+    if(RU.combo >= 3) fx('<b>Combo lost</b>', 'bad');
     rushSide('<p style="color:var(--loss)"><b>Not that one.</b> The green arrow shows the move that worked.</p>');
     return;
   }
@@ -3065,18 +3188,55 @@ function rushMove(uci){
   }, 380);
 }
 function rushSolved(){
-  stopClock(); RU.busy = true;
-  RU.score++; RU.log.push({id:RU.p.id, rating:RU.p.rating, ok:true});
+  if(RU.mode==='survival') stopClock();
+  RU.busy = true;
+  const now = performance.now(), secs = (now - RU.t0)/1000, leftS = Math.max(0, (RU.deadline - now)/1000);
+  const lvBefore = levelOf(RU.score);
+  RU.score++; RU.combo++; RU.bestCombo = Math.max(RU.bestCombo, RU.combo);
+  if(!RU.hintUsed) RU.noHintRun++;
+  RU.fastest = RU.fastest==null ? secs : Math.min(RU.fastest, secs);
+  const mult = multOf(RU.combo), base = Math.round((RU.p.rating||1000)/10);
+  const bonus = RU.mode==='survival' ? Math.round(leftS*5) : Math.max(0, Math.round((12 - secs)*10));
+  const pts = Math.round((base + bonus) * mult * (RU.hintUsed ? .5 : 1));
+  RU.pts += pts; RU.log.push({id:RU.p.id, rating:RU.p.rating, ok:true, pts});
+  fx('+'+pts+(mult>1?' <small>'+mult+'x</small>':''), 'pts');
   Snd.play('good', .12);
-  rushSide('<p style="color:var(--win)"><b>Solved!</b></p>');
+  const msgs = [];
+  if([3,5,8].includes(RU.combo)){ fx('<b>'+RU.combo+' in a row</b><span>'+mult+'x points</span>', 'banner'); Snd.play('combo', .3); }
+  if(RU.mode==='survival' && RU.combo % 5 === 0 && RU.lives < 3){ RU.lives++; msgs.push('Combo of '+RU.combo+': you won back a life.'); fx('<b>Extra life</b>', 'banner'); }
+  if(RU.mode==='survival' && RU.combo === 8){ RU.boosts++; msgs.push('Combo of 8: you earned another +15 seconds.'); }
+  const lv = levelOf(RU.score);
+  if(lv > lvBefore){ fx('<b>Level up</b><span>'+LEVELS[lv]+'</span>', 'level'); Snd.play('level', .45); msgs.push('You reached <b>'+LEVELS[lv]+'</b> level. Puzzles get harder from here.'); }
+  unlockChecks(secs);
+  rushSide('<p style="color:var(--win)"><b>Solved in '+secs.toFixed(1)+' seconds.</b> +'+pts+' points.</p>'+msgs.map(m => '<p>'+m+'</p>').join(''));
   const gen = RU.gen;
-  setTimeout(() => { if(gen===RU.gen && RU.on){ RU.k++; rushNext(); } }, 900);
+  setTimeout(() => { if(gen===RU.gen && RU.on){ RU.k++; rushNext(); } }, lv > lvBefore ? 1300 : 900);
 }
-function rushMiss(why, shown){
-  stopClock(); RU.busy = true;
+function unlockChecks(secs){
+  if(RU.score >= 1) unlock('first');
+  if(RU.combo >= 5) unlock('combo5');
+  if(RU.combo >= 10) unlock('combo10');
+  if(secs != null && secs < 5) unlock('speed');
+  if(levelOf(RU.score) >= 4) unlock('queen');
+  if(levelOf(RU.score) >= 6) unlock('gm');
+  if(RU.pts >= 5000) unlock('pts5k');
+  if(RU.noHintRun >= 10) unlock('nohint');
+  if(RU.mode==='sprint' && RU.score >= 15) unlock('sprint15');
+}
+function rushMiss(why){
+  if(RU.mode==='survival') stopClock();
+  RU.busy = true;
   const p = RU.p; if(!p) return;
-  RU.lives--; RU.log.push({id:p.id, rating:p.rating, ok:false});
+  RU.combo = 0; RU.log.push({id:p.id, rating:p.rating, ok:false});
   const gen = RU.gen;
+  if(RU.mode==='sprint'){
+    RU.end -= 10000; RU.deadline = RU.end;
+    fx('<b>−10 seconds</b>', 'bad');
+    rushSide('<p style="color:var(--loss)"><b>That cost 10 seconds.</b></p>');
+    setTimeout(() => { if(gen===RU.gen && RU.on){ if(RU.end <= performance.now()) rushOver('time'); else { RU.k++; rushNext(); } } }, 500);
+    return;
+  }
+  RU.lives--;
   if(why==='time'){
     Snd.play('blunder');
     const exp = p.sol[RU.step];
@@ -3090,9 +3250,12 @@ function rushMiss(why, shown){
 }
 function rushOver(why){
   stopClock(); RU.on = false; RU.gen++; RU.busy = false;
-  const best = store.get('ct:rushbest') || 0;
-  if(RU.score > best) store.set('ct:rushbest', RU.score);
   if(why==='quit' && !RU.log.length){ rushIdle(); return; }
+  const B = bestsGet(), b = B[RU.mode], rec = {pts: RU.pts > b.pts, solved: RU.score > b.solved, combo: RU.bestCombo > b.combo};
+  if(rec.pts) b.pts = RU.pts; if(rec.solved) b.solved = RU.score; if(rec.combo) b.combo = RU.bestCombo;
+  store.set('ct:rush2', B); if(RU.mode==='survival' && RU.score > (+store.get('ct:rushbest')||0)) store.set('ct:rushbest', RU.score);
+  RU.rec = rec;
+  if(rec.pts && RU.pts > 0) Snd.play('level'); else Snd.play('done');
   rushIdle(why);
 }
 
