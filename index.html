@@ -227,6 +227,45 @@ html[data-tab="px"] .hero h1,html[data-tab="rush"] .hero h1{font-size:clamp(40px
 html[data-tab="px"] .hero h1 br,html[data-tab="rush"] .hero h1 br{display:none}
 @media(max-width:480px){.btn{padding:0 16px}form input{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.goalintro{max-width:60ch}
+.goalform{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:18px;font-weight:600}
+.goalform input{width:84px;height:44px;border:1px solid var(--line);border-radius:2px;background:var(--paper);color:var(--ink);font:inherit;font-weight:800;font-size:20px;text-align:center;padding:0 6px}
+.goaltop{display:flex;gap:16px 32px;align-items:flex-end;flex-wrap:wrap}
+.goalnum .big{display:block;font-stretch:125%;font-weight:900;font-size:64px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.goalnum .of{color:var(--soft);font-size:.5em;letter-spacing:0;margin-left:2px}
+.goalnum .lbl{color:var(--soft);font-size:15px}
+.goalmeta{flex:1 1 260px;padding-bottom:4px}
+.pips{display:flex;gap:6px;flex-wrap:wrap}
+.pips i{width:22px;height:22px;border:2px solid var(--line);border-radius:2px}
+.pips i.on{background:var(--win);border-color:var(--win)}
+.pips i.extra{background:var(--brass);border-color:var(--brass)}
+.goalline{margin-top:8px;font-weight:600}
+.streaks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.streaks div{padding:12px 0 10px 16px;border-left:1px solid var(--line)}
+.streaks div:first-child{border-left:0;padding-left:0}
+.streaks b{display:block;font-stretch:125%;font-weight:900;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.streaks span{color:var(--soft);font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px}
+.strip i{aspect-ratio:1;border-radius:1px;background:var(--line);opacity:.45}
+.strip i.miss{background:transparent;border:1px solid var(--soft);opacity:.7}
+.strip i.hit{background:var(--win);opacity:1}
+.strip i.pend{background:transparent;border:1px dashed var(--brass);opacity:1}
+.goalfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.linkbtn{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0;cursor:pointer}
+.opgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;margin-top:18px}
+.opcol h3{font-size:18px;margin-bottom:6px}
+.oplist{list-style:none;padding:0;margin:0}
+.oplist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n s p" "b b c";gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.oplist li:last-child{border-bottom:1px solid var(--line)}
+.opn{grid-area:n;font-weight:600}
+.opc{grid-area:c;color:var(--soft);font-size:13px;justify-self:end}
+.ops{grid-area:s;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.opp2{grid-area:p;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.opp2.up{color:var(--win)}.opp2.down{color:var(--loss)}
+.opbar{grid-area:b;display:flex;height:6px;align-self:center;background:var(--line)}
+.opbar .w{background:var(--win)}.opbar .d{background:var(--draw)}.opbar .l{background:var(--loss)}
+.oplead{margin-top:12px;max-width:66ch;font-weight:500}
+@media(max-width:800px){.opgrid{grid-template-columns:minmax(0,1fr)}.goalnum .big{font-size:52px}.streaks b{font-size:30px}.strip{gap:2px}}
 </style>
 </head>
 <body>
@@ -2369,7 +2408,7 @@ async function load(){
     if(!prof){ msg('There is no chess.com player called "'+user+'". Check the spelling.'); return; }
     if(prof.username) state.user = prof.username;
     if(state.histUser !== state.user.toLowerCase()){ state.histUser = state.user.toLowerCase(); state.eloCls = null; Object.keys(mcache).forEach(k => delete mcache[k]); }
-    state.hist = null; state.stats = null;
+    state.hist = null; state.stats = null; state.allGames = null;
     let games = [];
     for(const m of Core.monthsFor(s,e)){
       const url = API+encodeURIComponent(user.toLowerCase())+'/games/'+m;
@@ -2392,7 +2431,8 @@ async function load(){
 }
 async function renderEmpty(gen){
   const today = sameDay(state.day, new Date());
-  out('<section style="margin-top:0"><div class="empty"><h2>No games '+(today?'today':'on '+dayName(state.day))+'</h2><p class="sub" id="last">Checking when '+esc(state.user)+' last played…</p></div></section>'+ELOSEC);
+  out('<section style="margin-top:0"><div class="empty"><h2>No games '+(today?'today':'on '+dayName(state.day))+'</h2><p class="sub" id="last">Checking when '+esc(state.user)+' last played…</p></div></section>'+GOALSEC+ELOSEC+OPSEC);
+  renderGoal();
   try{
     const a = await archives();
     if(gen!==state.gen) return;
@@ -2405,6 +2445,116 @@ async function renderEmpty(gen){
     $('#last').innerHTML = 'Last game was on '+esc(dayName(last))+'. <button class="btn" id="jump" type="button" style="height:44px;margin-left:8px">Show that day</button>';
     $('#jump').onclick = () => { state.day = last; dayUI(); load(); };
   }catch(e){ $('#last').textContent=''; }
+}
+
+/* ---------- daily goal and streak ---------- */
+const GOALSEC = '<section id="goal"></section>';
+const OPSEC = '<section id="ops"></section>';
+function goalKey(){ return 'ct:goal:'+state.user.toLowerCase(); }
+function dkey(t){ const d = new Date(t); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }
+function dayTally(){
+  const T = {};
+  (state.allGames||[]).forEach(g => { const k = dkey(g.end_time*1000), o = Core.outcome(g, state.user); const x = T[k] || (T[k] = {win:0, loss:0, draw:0, n:0}); x[o.kind]++; x.n++; });
+  return T;
+}
+function goalStats(goal){
+  const T = dayTally(), ref = new Date(state.day.getFullYear(), state.day.getMonth(), state.day.getDate());
+  const s = Core.summarize(state.games||[], state.user), todayWins = s.win;
+  T[dkey(ref)] = {win:s.win, loss:s.loss, draw:s.draw, n:s.played};
+  const isToday = sameDay(ref, new Date());
+  const first = (state.allGames||[]).reduce((m,g) => Math.min(m, g.end_time*1000), ref.getTime());
+  const firstDay = new Date(new Date(first).getFullYear(), new Date(first).getMonth(), new Date(first).getDate());
+  const hit = d => { const x = T[dkey(d)]; return !!x && x.win >= goal; };
+  let cur = 0, d = ref;
+  if(isToday && !hit(ref)) d = addDays(ref, -1);
+  while(d >= firstDay && hit(d)){ cur++; d = addDays(d, -1); }
+  const capped = d < firstDay;
+  let best = 0, run = 0;
+  for(let x = new Date(firstDay); x <= ref; x = addDays(x, 1)){ if(hit(x)){ run++; best = Math.max(best, run); } else if(!(isToday && sameDay(x, ref))) run = 0; }
+  const strip = [];
+  for(let i = 29; i >= 0; i--){ const x = addDays(ref, -i), t = T[dkey(x)]; strip.push({d:x, t, hit:hit(x), pending: isToday && i===0 && !hit(x)}); }
+  return {todayWins, cur, best, capped, strip, hit30: strip.filter(x => x.hit).length, isToday, played: s.played};
+}
+function renderGoal(){
+  const box = $('#goal'); if(!box) return;
+  const goal = store.get(goalKey()), editing = box.dataset.edit === '1';
+  let h = '<h2>Daily goal</h2>';
+  if(!goal || editing){
+    h += '<p class="sub goalintro">Pick how many games you want to win each day. Your streak counts back through your chess.com history, so it starts with the days you already earned.</p>'+
+      '<form class="goalform" id="gform"><label for="gnum">Win</label><input id="gnum" type="number" inputmode="numeric" min="1" max="50" value="'+(goal||5)+'"><span>games a day</span><button class="sbtn pri" type="submit">'+(goal?'Save goal':'Set goal')+'</button>'+(goal?'<button class="sbtn" type="button" id="gcancel">Cancel</button>':'')+'</form>';
+    box.innerHTML = h;
+    $('#gform').onsubmit = e => { e.preventDefault(); const n = Math.max(1, Math.min(50, Math.round(+$('#gnum').value || 0))); if(!n) return; store.set(goalKey(), n); box.dataset.edit = ''; renderGoal(); };
+    if($('#gcancel')) $('#gcancel').onclick = () => { box.dataset.edit = ''; renderGoal(); };
+    return;
+  }
+  if(!state.allGames){ box.innerHTML = h+'<p class="sub">Loading your game history…</p>'; return; }
+  const G = goalStats(goal), left = Math.max(0, goal - G.todayWins), dayWord = G.isToday ? 'today' : 'on '+dayName(state.day);
+  const pips = Array.from({length: Math.max(goal, G.todayWins)}, (_, i) => '<i class="'+(i < G.todayWins ? (i < goal ? 'on' : 'on extra') : '')+'"></i>').join('');
+  let line;
+  if(G.todayWins >= goal) line = 'Goal hit '+dayWord+'.'+(G.todayWins > goal ? ' '+(G.todayWins-goal)+' extra win'+(G.todayWins-goal===1?'':'s')+' on top.' : '');
+  else if(G.isToday) line = left+' more win'+(left===1?'':'s')+' to hit your goal today.'+(G.cur ? ' Hit it to make your streak '+(G.cur+1)+' days.' : '');
+  else line = 'Goal missed on '+dayName(state.day)+'.';
+  h += '<div class="goaltop"><div class="goalnum"><span class="big">'+G.todayWins+'<span class="of">/'+goal+'</span></span><span class="lbl">wins '+esc(dayWord)+'</span></div>'+
+    '<div class="goalmeta"><div class="pips" aria-hidden="true">'+pips+'</div><p class="goalline">'+esc(line)+'</p></div></div>'+
+    '<div class="streaks"><div><b>'+G.cur+(G.capped?'+':'')+'</b><span>day streak'+(G.isToday?'':' on that day')+'</span></div><div><b>'+G.best+(G.capped&&G.best===G.cur?'+':'')+'</b><span>best streak</span></div><div><b>'+G.hit30+'</b><span>days hit, last 30</span></div></div>'+
+    '<div class="strip" role="img" aria-label="Last 30 days: '+G.hit30+' days hit">'+G.strip.map(x => {
+      const t = x.t, cls = x.hit ? 'hit' : x.pending ? 'pend' : t && t.n ? 'miss' : 'none';
+      const tip = dayName(x.d)+': '+(t && t.n ? t.win+' win'+(t.win===1?'':'s')+' from '+t.n+' game'+(t.n===1?'':'s') : 'no games')+(x.hit?', goal hit':'');
+      return '<i class="'+cls+'" title="'+esc(tip)+'"></i>';
+    }).join('')+'</div>'+
+    '<div class="goalfoot"><span class="sub">Last 30 days. Filled squares are days you hit '+goal+' win'+(goal===1?'':'s')+'.</span><button class="linkbtn" type="button" id="gedit">Change goal</button></div>';
+  box.innerHTML = h;
+  $('#gedit').onclick = () => { box.dataset.edit = '1'; renderGoal(); };
+}
+
+/* ---------- openings report ---------- */
+const APOS = {Queens:"Queen's", Kings:"King's", Bishops:"Bishop's", Alekhines:"Alekhine's", Owens:"Owen's", Petrovs:"Petrov's", Philidors:"Philidor's", Birds:"Bird's", Larsens:"Larsen's", Englunds:"Englund's", Robatsch:'Robatsch', Smith:'Smith', Nimzowitsch:'Nimzowitsch'};
+const FAMILY_END = /^(Opening|Defense|Game|Gambit|Attack|System|Countergambit)$/;
+function openingOf(g){
+  let url = g.eco || '';
+  if(!url && g.pgn){ const m = g.pgn.match(/\[ECOUrl "([^"]+)"\]/); if(m) url = m[1]; }
+  const seg = url.split('/openings/')[1];
+  if(seg){
+    const words = [];
+    for(const w of decodeURIComponent(seg).split('-')){ if(/\d|\.\.\./.test(w) || !w) break; words.push(APOS[w] || w); }
+    if(words.length){
+      const cut = words.findIndex(w => FAMILY_END.test(w));
+      return (cut >= 0 ? words.slice(0, cut+1) : words.slice(0, 3)).join(' ');
+    }
+  }
+  if(g.pgn){
+    const mv = g.pgn.replace(/\[[^\]]*\]/g,'').replace(/\{[^}]*\}/g,'').replace(/\d+\.(\.\.)?/g,' ').trim().split(/\s+/).filter(x => x && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x)).slice(0, 2);
+    if(mv.length) return '1. '+mv.join(' ');
+  }
+  return 'Other';
+}
+function renderOps(){
+  const box = $('#ops'); if(!box) return;
+  if(!state.allGames){ box.innerHTML = ''; return; }
+  const [, e] = Core.dayRange(state.day), from = e - 90*864e5;
+  const gs = state.allGames.filter(g => g.end_time*1000 >= from && g.end_time*1000 < e && (g.rules||'chess') === 'chess');
+  if(gs.length < 5){ box.innerHTML = ''; return; }
+  const by = {w:{}, b:{}};
+  gs.forEach(g => { const o = Core.outcome(g, state.user), n = openingOf(g), x = by[o.color][n] || (by[o.color][n] = {name:n, n:0, win:0, loss:0, draw:0}); x.n++; x[o.kind]++; });
+  const score = x => (x.win + x.draw/2) / x.n;
+  const col = (c, title) => {
+    const rows = Object.values(by[c]).sort((a,b) => b.n - a.n || score(b) - score(a)).slice(0, 6);
+    if(!rows.length) return '';
+    return '<div class="opcol"><h3>'+title+'</h3><ul class="oplist">'+rows.map(x => {
+      const pc = Math.round(100*score(x));
+      return '<li><span class="opn">'+esc(x.name)+'</span><span class="opc">'+x.n+' game'+(x.n===1?'':'s')+'</span>'+
+        '<span class="opbar" aria-hidden="true"><i class="w" style="width:'+(100*x.win/x.n)+'%"></i><i class="d" style="width:'+(100*x.draw/x.n)+'%"></i><i class="l" style="width:'+(100*x.loss/x.n)+'%"></i></span>'+
+        '<span class="ops">'+x.win+'–'+x.loss+(x.draw?'–'+x.draw:'')+'</span><span class="opp2 '+(pc>=55?'up':pc<=45?'down':'flat')+'">'+pc+'%</span></li>';
+    }).join('')+'</ul></div>';
+  };
+  const all = [...Object.values(by.w).map(x => ({...x, c:'White'})), ...Object.values(by.b).map(x => ({...x, c:'Black'}))].filter(x => x.n >= 4);
+  const bestO = all.slice().sort((a,b) => score(b)-score(a) || b.n-a.n)[0], worstO = all.slice().sort((a,b) => score(a)-score(b) || b.n-a.n)[0];
+  let lead = '';
+  if(bestO && worstO && bestO !== worstO && score(bestO) - score(worstO) >= .15)
+    lead = '<p class="oplead">You score best with the '+esc(bestO.name)+' as '+bestO.c+' ('+Math.round(100*score(bestO))+'% over '+bestO.n+' games). The '+esc(worstO.name)+' as '+worstO.c+' is costing you the most ('+Math.round(100*score(worstO))+'% over '+worstO.n+').</p>';
+  box.innerHTML = '<h2>Your openings</h2><p class="sub">Your last 3 months of games, grouped by opening. The percentage is your score: a win counts 1, a draw counts half.</p>'+lead+
+    '<div class="opgrid">'+col('w','As White')+col('b','As Black')+'</div>';
 }
 
 /* ---------- rating history ---------- */
@@ -2431,12 +2581,13 @@ async function loadRatings(gen){
     const urls = ((arch && arch.archives) || []).filter(x => x.slice(-7) <= endKey).slice(-4);
     let games = [];
     for(const url of urls){ const d = await monthAt(url); if(gen!==state.gen) return; if(d && d.games) games = games.concat(d.games); }
-    state.hist = Core.ratingSeries(games, state.user); state.stats = stats;
-    renderElo();
+    state.hist = Core.ratingSeries(games, state.user); state.stats = stats; state.allGames = games;
+    renderElo(); renderGoal(); renderOps();
     state.games.forEach(g => updateDelta(g));
   }catch(err){
     if(gen!==state.gen) return;
     const el = $('#elo .elo'); if(el) el.innerHTML = '<p class="sub">Could not load the rating history right now.</p>';
+    state.allGames = []; renderGoal();
   }
 }
 const CLSNAME = c => c[0].toUpperCase()+c.slice(1);
@@ -2979,13 +3130,14 @@ function render(){
     '<div class="meta2"><div class="results" aria-label="Results in the order played">'+seq+'</div>'+
     '<p class="sub">'+s.win+' won, '+s.loss+' lost'+(s.draw?', '+s.draw+' drawn':'')+'. Win rate '+Math.round(100*s.win/n)+'%.</p>'+
     '<div class="chips">'+Object.keys(s.classes).map(c => '<span class="chip">'+esc(c[0].toUpperCase()+c.slice(1))+' <b>'+esc(s.ratings[c])+'</b> after '+s.classes[c]+' game'+(s.classes[c]===1?'':'s')+'</span>').join('')+'</div></div></div></section>'+
-    ELOSEC+
+    GOALSEC+ELOSEC+
     '<section><h2>Moves that cost you '+esc(day)+'</h2><div class="worst" id="worst"><p class="sub">Stockfish is checking your games. Results fill in as each game finishes.</p></div></section>'+
     '<section><h2>Games</h2><div class="games" id="games">'+state.games.map(card).join('')+'</div></section>'+
     '<section id="vsec" hidden><div class="viewer"><div><div class="boardbox"><div class="evalbar" id="ebar"><i></i></div><div class="board" id="board"></div></div>'+
     '<div class="nav"><button id="b0" type="button" aria-label="First move">&#171;</button><button id="b1" type="button" aria-label="Previous move">&#8249;</button><button id="b2" type="button" aria-label="Next move">&#8250;</button><button id="b3" type="button" aria-label="Last move">&#187;</button><button class="next" id="bn" type="button">Next mistake</button></div></div>'+
-    '<div class="side" id="side"></div></div></section>';
+    '<div class="side" id="side"></div></div></section>'+OPSEC;
   out(h);
+  renderGoal();
   state.games.forEach(g => { const b = document.getElementById(cid(g)); b.onclick = () => select(g.url, true); });
   $('#b0').onclick = () => go(0); $('#b1').onclick = () => go(state.ply-1);
   $('#b2').onclick = () => go(state.ply+1); $('#b3').onclick = () => go(1e9);
