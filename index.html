@@ -220,11 +220,7 @@ html[data-3d="on"] .pc{filter:drop-shadow(1px 3px 2px rgba(0,0,0,.38))}
 .empty .btn{border-radius:2px;background:var(--ink);color:var(--bg)}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px;padding:22px 0 36px}
 footer .wrap>div,footer .wrap{max-width:1180px}
-@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:28px}.heroboard{justify-self:start;max-width:340px}.viewer,.drill{grid-template-columns:minmax(0,1fr)}html[data-tab="px"] .heroboard,html[data-tab="rush"] .heroboard{display:none}.tabs{gap:22px}.worst button{grid-template-columns:minmax(0,1fr);gap:4px}.score{gap:16px}.hud b{font-size:36px}.hud b.hearts{font-size:22px;line-height:36px;letter-spacing:0}.nav{padding-left:0}}
-html[data-tab="px"] .heroboard,html[data-tab="rush"] .heroboard,html[data-tab="px"] .hero p,html[data-tab="rush"] .hero p{display:none}
-html[data-tab="px"] .hero,html[data-tab="rush"] .hero{grid-template-columns:minmax(0,1fr);padding-top:28px;padding-bottom:24px}
-html[data-tab="px"] .hero h1,html[data-tab="rush"] .hero h1{font-size:clamp(40px,6vw,56px);margin-bottom:20px}
-html[data-tab="px"] .hero h1 br,html[data-tab="rush"] .hero h1 br{display:none}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:28px}.heroboard{justify-self:start;max-width:340px}.viewer,.drill{grid-template-columns:minmax(0,1fr)}.tabs{gap:22px}.worst button{grid-template-columns:minmax(0,1fr);gap:4px}.score{gap:16px}.hud b{font-size:36px}.hud b.hearts{font-size:22px;line-height:36px;letter-spacing:0}.nav{padding-left:0}}
 @media(max-width:480px){.btn{padding:0 16px}form input{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .goalintro{max-width:60ch}
@@ -336,27 +332,155 @@ details.runlog summary{cursor:pointer;font-weight:600;padding:8px 0}
 .todg{color:var(--soft);font-size:13px;text-align:right}
 .sharebtn{margin-top:14px}
 @media(max-width:800px){.patgrid{grid-template-columns:minmax(0,1fr)}.pcttop .big{font-size:42px}.tod li{grid-template-columns:110px minmax(0,1fr) 40px 58px;gap:8px}}
+/* ---- round 6: layout and navigation ---- */
+:root{--card:light-dark(#ffffff,#222c29);--paper:light-dark(#f1f3ef,#1b2422);--r:10px}
+.hero h1 a{color:inherit;text-decoration:none}
+.heroctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.heroctl form{flex:1 1 360px}
+.settings{position:relative}
+.settings summary{list-style:none;cursor:pointer;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--bandline);border-radius:var(--r);color:var(--bandink);font-weight:600;font-size:15px;user-select:none}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary::before{content:"";width:16px;height:16px;background:conic-gradient(var(--lt) 90deg,var(--dk) 0 180deg,var(--lt) 0 270deg,var(--dk) 0);border-radius:3px}
+.settings summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-left:2px;transition:transform .15s}
+.settings[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.settings summary:hover{border-color:var(--bandsoft)}
+.settings .tools{position:absolute;z-index:40;top:calc(100% + 8px);right:0;margin:0;width:max-content;max-width:calc(100vw - 48px);background:var(--band);border:1px solid var(--bandline);border-radius:var(--r);padding:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+form input{border-radius:var(--r) 0 0 var(--r)}
+.btn{border-radius:0 var(--r) var(--r) 0}
+.tools .tb,.swatches button{border-radius:8px}
+/* compact header once someone has looked up a player, and on the other tabs */
+html.compact .hero{grid-template-columns:minmax(0,1fr);padding-top:18px;padding-bottom:18px}
+html.compact .heroboard,html.compact .hero p{display:none}
+html.compact .heroL{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px}
+html.compact .hero h1{font-size:34px;line-height:1;letter-spacing:-.02em;margin:0}
+html.compact .hero h1 br{display:none}
+html.compact .heroctl{flex:1 1 520px}
+html.compact .msg{flex-basis:100%;margin-top:0;min-height:0}
+html.compact .msg:empty{display:none}
+html.compact form input,html.compact .btn{height:46px}
+/* sticky section bar */
+.tabbar{position:sticky;top:0;z-index:30;background:var(--band);color:var(--bandink);border-top:1px solid var(--bandline);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.tabbar-in{display:flex;align-items:center;justify-content:space-between;gap:8px 24px}
+.tabbar .tabs{border-top:0;padding:0;gap:6px;flex:1 1 auto}
+.tabs button{height:54px;padding:0 14px;border-bottom:3px solid transparent;border-radius:0}
+.tabs button:first-child{margin-left:-14px}
+.tabbar .day{margin:0;flex:none}
+.tabbar .day strong{min-width:7.5em}
+html[data-tab="px"] .tabbar .day,html[data-tab="rush"] .tabbar .day{visibility:hidden}
+html:not(.compact) .tabbar .day{visibility:hidden}
+main section{scroll-margin-top:80px}
+/* cards */
+main.wrap{padding-top:28px}
+#out>section,#prog>section,.daygrid>section,.progtop>section,#px>section,#rush>section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px 32px;margin-top:20px}
+#out>section:first-child,#prog>section:first-child{margin-top:0}
+#out>section:empty,#prog>section:empty,.daygrid>section:empty{display:none}
+#vsec[hidden]{display:none}
+.daygrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:20px}
+.daygrid>section{margin-top:0}
+.daygrid .worst button{grid-template-columns:minmax(0,1fr);gap:2px;padding:12px 6px}
+.games,.worst{border-top:0}
+.game,.worst button{border-radius:8px;border-bottom:1px solid var(--line)}
+.game:last-child,.worst button:last-of-type{border-bottom:0}
+.game.on{box-shadow:inset 4px 0 0 var(--brass)}
+.progtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+#prog .progtop>section{margin-top:0}
+.progtop:has(>section:empty){grid-template-columns:minmax(0,1fr)}
+.progtop+section{margin-top:20px}
+.blank{text-align:left}
+.blank .sub{margin-top:10px;font-size:17px}
+/* quick tiles */
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.quick:empty{display:none}
+.qt{display:grid;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.qt:hover{border-color:var(--soft);transform:translateY(-1px)}
+.qt .qlbl{font-size:14px;color:var(--soft);font-weight:600}
+.qt b{font-stretch:125%;font-weight:900;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.qt b small{font-size:.55em;color:var(--soft);font-weight:800}
+.qt b.up{color:var(--win)}.qt b.down{color:var(--loss)}
+.qt .qline{font-size:14px;color:var(--soft)}
+.qt .qline::after{content:" \203A";font-weight:800;color:var(--ink)}
+/* softer corners on controls */
+.sbtn,.pills button:first-child,.mode,.note,.moves,.bdg,.tip,.empty .btn,.results span,.res,.game .res,.nav button,.note .row button,.goalform input{border-radius:8px}
+.pills button{border-radius:0}.pills button:first-child{border-radius:8px 0 0 8px}.pills button:last-child{border-radius:0 8px 8px 0}
+.results span{border-radius:6px}
+.board{border-radius:4px}
+.mode{background:var(--paper)}
+@media(max-width:900px){.daygrid,.progtop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){
+ .tabbar-in{flex-wrap:wrap;padding:0}
+ .tabbar .tabs{padding:0 12px;flex-basis:100%;gap:0}
+ .tabs button{height:48px;padding:0 12px;font-size:15px}
+ .tabs button:first-child{margin-left:0}
+ .tabs .long{display:none}
+ .tabbar .day{width:100%;justify-content:center;border-top:1px solid var(--bandline);padding:2px 0}
+ .tabbar .day button{height:36px}
+ html:not(.compact) .tabbar .day,html[data-tab="px"] .tabbar .day,html[data-tab="rush"] .tabbar .day{display:none}
+ html.compact .hero h1{font-size:28px}
+ html.compact .heroL{gap:10px 16px}
+ html.compact .heroctl{flex-basis:100%}
+ .heroctl{gap:10px}
+ .heroctl form{flex-basis:100%}
+ .settings .tools{right:auto;left:0}
+ main.wrap{padding-left:12px;padding-right:12px;padding-top:16px}
+ #out>section,#prog>section,.daygrid>section,.progtop>section,#px>section,#rush>section{padding:20px 18px;margin-top:14px}
+ .daygrid,.progtop{gap:14px;margin-top:14px}
+ .quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+ .qt{padding:12px 12px;gap:0}
+ .qt b{font-size:22px}
+ .qt .qlbl,.qt .qline{font-size:12px;line-height:1.3}
+ main section{scroll-margin-top:110px}
+}
+.goalform input{flex:none;width:84px}
+.landing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px 26px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.lcard .ltag{font-size:14px;font-weight:700;color:var(--brass)}
+.lcard h3{font-size:22px;line-height:1.15}
+.lcard p{margin:0;color:var(--soft);font-size:15px;flex:1}
+.lcard .sbtn{margin-top:8px}
+.qt .qline.up{color:var(--win)}.qt .qline.down{color:var(--loss)}
+@media(max-width:800px){.landing{grid-template-columns:minmax(0,1fr);gap:12px}.lcard{padding:18px 20px}}
+@media(max-width:800px){
+ .quick{grid-template-columns:minmax(0,1fr);gap:8px}
+ .qt{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l b" "n b";align-items:center;column-gap:12px;padding:12px 16px}
+ .qt .qlbl{grid-area:l;font-size:13px}.qt .qline{grid-area:n;font-size:13px}
+ .qt b{grid-area:b;font-size:26px;text-align:right}
+ html.compact .heroctl{flex-wrap:nowrap}
+ html.compact .heroctl form{flex:1 1 auto}
+ html.compact .settings summary{width:46px;height:46px;padding:0;justify-content:center}
+ html.compact .settings .stxt,html.compact .settings summary::after{display:none}
+ html.compact .settings .tools{left:auto;right:0}
+ html.compact .settings summary::before{width:20px;height:20px}
+}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap hero">
-  <div>
-   <h1>Chess <br>today</h1>
+  <div class="heroL">
+   <h1><a href="./" id="home">Chess <br>today</a></h1>
    <p>Enter a chess.com username to see today's games, your score, and the moves that cost you. Stockfish checks every game right here in your browser.</p>
-   <form id="f" autocomplete="off">
-    <input id="u" name="u" placeholder="chess.com username" aria-label="chess.com username" spellcheck="false" autocapitalize="off">
-    <button class="btn" id="go" type="submit">Show my day</button>
-   </form>
-   <div class="day"><button id="prev" type="button" aria-label="Previous day">&#8249;</button><strong id="dlabel">Today</strong><button id="next" type="button" aria-label="Next day">&#8250;</button></div>
-   <div class="tools"><button class="tb" id="snd" type="button" aria-pressed="true">Sound on</button><button class="tb" id="d3" type="button" aria-pressed="true">3D pieces on</button><div class="swatches" id="sw" role="group" aria-label="Board colors"></div></div>
+   <div class="heroctl">
+    <form id="f" autocomplete="off">
+     <input id="u" name="u" placeholder="chess.com username" aria-label="chess.com username" spellcheck="false" autocapitalize="off">
+     <button class="btn" id="go" type="submit">Show my day</button>
+    </form>
+    <details class="settings" id="settings"><summary aria-label="Board and sound settings"><span class="stxt">Board and sound</span></summary>
+     <div class="tools"><button class="tb" id="snd" type="button" aria-pressed="true">Sound on</button><button class="tb" id="d3" type="button" aria-pressed="true">3D pieces on</button><div class="swatches" id="sw" role="group" aria-label="Board colors"></div></div>
+    </details>
+   </div>
    <div class="msg" id="msg" role="status"></div>
   </div>
   <div class="heroboard"><div class="boardbox"><div class="board" id="heroBoard"></div></div></div>
  </div>
- <nav class="wrap tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" id="t-day" data-tab="day" aria-selected="true" aria-controls="out">My day</button><button type="button" role="tab" id="t-px" data-tab="px" aria-selected="false" aria-controls="px">Practice mistakes</button><button type="button" role="tab" id="t-rush" data-tab="rush" aria-selected="false" aria-controls="rush">Timed puzzles</button></nav>
 </header>
+<nav class="tabbar" aria-label="Sections">
+ <div class="wrap tabbar-in">
+  <div class="tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" id="t-day" data-tab="day" aria-selected="true" aria-controls="out">My day</button><button type="button" role="tab" id="t-prog" data-tab="prog" aria-selected="false" aria-controls="prog">Progress</button><button type="button" role="tab" id="t-px" data-tab="px" aria-selected="false" aria-controls="px">Practice<span class="long"> mistakes</span></button><button type="button" role="tab" id="t-rush" data-tab="rush" aria-selected="false" aria-controls="rush">Puzzles</button></div>
+  <div class="day"><button id="prev" type="button" aria-label="Previous day">&#8249;</button><strong id="dlabel">Today</strong><button id="next" type="button" aria-label="Next day">&#8250;</button></div>
+ </div>
+</nav>
 <main class="wrap" id="out" role="tabpanel" aria-labelledby="t-day"></main>
+<main class="wrap" id="prog" role="tabpanel" aria-labelledby="t-prog" hidden></main>
 <main class="wrap" id="px" role="tabpanel" aria-labelledby="t-px" hidden></main>
 <main class="wrap" id="rush" role="tabpanel" aria-labelledby="t-rush" hidden></main>
 <footer><div class="wrap">Games come from chess.com's public data. Analysis runs on your device with Stockfish 10 (GPL), so nothing is uploaded. Marks follow Lichess-style win chance drops: inaccuracy 10%, mistake 20%, blunder 30%. Pieces by Colin M.L. Burnett (GPLv2+), with added 3D shading. Timed puzzles come from the Lichess puzzle database (CC0). Marble is drawn in your browser. Sounds are made in your browser.</div></footer>
@@ -2474,7 +2598,7 @@ async function load(){
   const user = state.user, gen = ++state.gen;
   const [s,e] = Core.dayRange(state.day);
   msg('Looking up '+user+'…');
-  out('');
+  out(''); prog('');
   try{
     const prof = await getJSON(API+encodeURIComponent(user.toLowerCase()));
     if(gen!==state.gen) return;
@@ -2504,8 +2628,9 @@ async function load(){
 }
 async function renderEmpty(gen){
   const today = sameDay(state.day, new Date());
-  out('<section style="margin-top:0"><div class="empty"><h2>No games '+(today?'today':'on '+dayName(state.day))+'</h2><p class="sub" id="last">Checking when '+esc(state.user)+' last played…</p></div></section>'+GOALSEC+ELOSEC+PCTSEC+OPSEC);
-  renderGoal();
+  out('<section style="margin-top:0"><div class="empty"><h2>No games '+(today?'today':'on '+dayName(state.day))+'</h2><p class="sub" id="last">Checking when '+esc(state.user)+' last played…</p></div></section>'+QUICKSEC);
+  prog('<div class="progtop">'+GOALSEC+PCTSEC+'</div>'+ELOSEC+OPSEC);
+  renderGoal(); renderQuick();
   try{
     const a = await archives();
     if(gen!==state.gen) return;
@@ -2627,6 +2752,29 @@ async function shareCard(){
   if(navigator.canShare && navigator.canShare({files:[file]}) && matchMedia('(pointer:coarse)').matches){ try{ await navigator.share({files:[file], title:'My chess day'}); return; }catch(e){ if(e.name==='AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+/* ---------- quick tiles on My day ---------- */
+const QUICKSEC = '<div class="quick" id="quick"></div>';
+function renderQuick(){
+  const box = $('#quick'); if(!box) return;
+  const tile = (id, lbl, big, line, tone, ltone) => '<button type="button" class="qt" data-go="'+id+'"><span class="qlbl">'+esc(lbl)+'</span><b class="'+(tone||'')+'">'+big+'</b><span class="qline '+(ltone||'')+'">'+esc(line)+'</span></button>';
+  const goal = store.get(goalKey()), s = Core.summarize(state.games||[], state.user);
+  let t = '';
+  if(!goal) t += tile('goal', 'Daily goal', 'Set one', 'Pick how many wins you want each day');
+  else if(!state.allGames) t += tile('goal', 'Daily goal', s.win+'<small>/'+goal+'</small>', 'Loading your streak…');
+  else { const G = goalStats(goal); t += tile('goal', 'Daily goal', s.win+'<small>/'+goal+'</small>', (s.win >= goal ? 'Goal hit. ' : '')+'Streak '+G.cur+' day'+(G.cur===1?'':'s'), s.win >= goal ? 'up' : ''); }
+  const H = state.hist; let cls = null;
+  if(H){ const ks = Object.keys(H); cls = state.eloCls && H[state.eloCls] ? state.eloCls : ks.sort((a,b) => H[b].length-H[a].length)[0]; }
+  if(H && cls){
+    const [s0, e] = Core.dayRange(state.day), ser = H[cls], upto = ser.filter(x => x.t < e), before = ser.filter(x => x.t < s0);
+    const cur = upto.length ? upto[upto.length-1].r : null, prev = before.length ? before[before.length-1].r : null;
+    if(cur){ const d = prev!=null && upto.length > before.length ? cur - prev : null; t += tile('elo', CLSNAME(cls)+' rating', String(cur), d==null ? 'No change '+(sameDay(state.day,new Date())?'today':'that day') : (d>0?'+':d<0?'−':'±')+Math.abs(d)+' '+(sameDay(state.day,new Date())?'today':'that day'), '', d>0?'up':d<0?'down':''); }
+  } else if(H) t += tile('elo', 'Rating', '–', 'No rated games lately'); else t += tile('elo', 'Rating', '…', 'Loading your rating history');
+  const pr = H && H.rapid ? (H.rapid.filter(x => x.t < Core.dayRange(state.day)[1]).pop()||{}).r : null;
+  if(pr){ const P = pctOf(pr); t += tile('pct', 'Where you stand', P.p!=null ? ordinal(Math.round(P.p/5)*5) : P.below!=null ? 'Below '+ordinal(P.below) : 'Top 4%', 'Estimated rapid percentile'); }
+  else if(H) t += tile('pct', 'Where you stand', '–', 'Needs a rapid rating');
+  box.innerHTML = t;
+  box.querySelectorAll('.qt').forEach(b => b.onclick = () => goProg(b.dataset.go));
+}
 const GOALSEC = '<section id="goal"></section>';
 const OPSEC = '<section id="ops"></section>';
 function goalKey(){ return 'ct:goal:'+state.user.toLowerCase(); }
@@ -2656,6 +2804,7 @@ function goalStats(goal){
   return {todayWins, cur, best, capped, strip, hit30: strip.filter(x => x.hit).length, isToday, played: s.played};
 }
 function renderGoal(){
+  renderQuick();
   const box = $('#goal'); if(!box) return;
   const goal = store.get(goalKey()), editing = box.dataset.edit === '1';
   let h = '<h2>Daily goal</h2>';
@@ -2761,7 +2910,7 @@ async function loadRatings(gen){
     let games = [];
     for(const url of urls){ const d = await monthAt(url); if(gen!==state.gen) return; if(d && d.games) games = games.concat(d.games); }
     state.hist = Core.ratingSeries(games, state.user); state.stats = stats; state.allGames = games;
-    renderElo(); renderGoal(); renderPct(); renderOps(); renderPat();
+    renderElo(); renderGoal(); renderPct(); renderOps(); renderPat(); renderQuick();
     state.games.forEach(g => updateDelta(g));
   }catch(err){
     if(gen!==state.gen) return;
@@ -3399,14 +3548,28 @@ function showTab(t, push){
   if(curTab==='rush' && t!=='rush' && RU.on) rushOver('quit');
   curTab = t; document.documentElement.dataset.tab = t;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab===t));
-  $('#out').hidden = t!=='day'; $('#px').hidden = t!=='px'; $('#rush').hidden = t!=='rush';
-  if(push) history.replaceState(null, '', t==='day' ? location.pathname+location.search : (t==='px' ? '#practice' : '#puzzles'));
+  $('#out').hidden = t!=='day'; $('#prog').hidden = t!=='prog'; $('#px').hidden = t!=='px'; $('#rush').hidden = t!=='rush';
+  compactUI();
+  if(push) history.replaceState(null, '', t==='day' ? location.pathname+location.search : ({prog:'#progress', px:'#practice', rush:'#puzzles'})[t]);
+  if(t==='prog'){ if(!state.user) prog('<section class="blank"><h2>Your progress</h2><p class="sub">Enter a chess.com username above to see your daily goal, rating, where you stand and your patterns.</p></section>'); else renderElo(); }
   if(t==='px') renderPractice();
   if(t==='rush') renderRush();
 }
 
 /* ---------- render ---------- */
 function out(h){ $('#out').innerHTML = h; }
+function prog(h){ $('#prog').innerHTML = h; }
+function landing(){
+  const c = (t, h, p, b) => '<div class="lcard"><span class="ltag">'+t+'</span><h3>'+h+'</h3><p>'+p+'</p>'+(b||'')+'</div>';
+  out('<div class="landing">'+
+    c('My day', 'Your score and the moves that cost you', 'Every game you played today, checked by Stockfish, with the worst moves listed first and a board to replay them.')+
+    c('Progress', 'Goals, rating and where you stand', 'Set a daily win goal and build a streak. See your rating chart, your estimated percentile, your best openings and your best time to play.')+
+    c('Puzzles', 'Race the clock', 'Survival and 3-minute sprint modes with combos, levels and badges. No username needed.', '<button type="button" class="sbtn pri" id="lplay">Play puzzles</button>')+
+    '</div>');
+  $('#lplay').onclick = () => showTab('rush', true);
+}
+function compactUI(){ document.documentElement.classList.toggle('compact', !!state.user || curTab!=='day'); }
+function goProg(id){ showTab('prog', true); const el = document.getElementById(id); if(el) el.scrollIntoView({behavior: reduced() ? 'auto' : 'smooth', block:'start'}); }
 function msg(t){ $('#msg').textContent = t; }
 function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
 function dayName(d){ return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year: d.getFullYear()===new Date().getFullYear()?undefined:'numeric'}); }
@@ -3427,14 +3590,15 @@ function render(){
     '<div class="meta2"><div class="results" aria-label="Results in the order played">'+seq+'</div>'+
     '<p class="sub">'+s.win+' won, '+s.loss+' lost'+(s.draw?', '+s.draw+' drawn':'')+'. Win rate '+Math.round(100*s.win/n)+'%.</p>'+
     '<div class="chips">'+Object.keys(s.classes).map(c => '<span class="chip">'+esc(c[0].toUpperCase()+c.slice(1))+' <b>'+esc(s.ratings[c])+'</b> after '+s.classes[c]+' game'+(s.classes[c]===1?'':'s')+'</span>').join('')+'</div><button class="linkbtn sharebtn" id="share" type="button">Save today as an image</button></div></div></section>'+
-    GOALSEC+ELOSEC+PCTSEC+
-    '<section><h2>Moves that cost you '+esc(day)+'</h2><div class="worst" id="worst"><p class="sub">Stockfish is checking your games. Results fill in as each game finishes.</p></div></section>'+
-    '<section><h2>Games</h2><div class="games" id="games">'+state.games.map(card).join('')+'</div></section>'+
+    QUICKSEC+
+    '<div class="daygrid"><section><h2>Moves that cost you '+esc(day)+'</h2><div class="worst" id="worst"><p class="sub">Stockfish is checking your games. Results fill in as each game finishes.</p></div></section>'+
+    '<section><h2>Games</h2><div class="games" id="games">'+state.games.map(card).join('')+'</div></section></div>'+
     '<section id="vsec" hidden><div class="viewer"><div><div class="boardbox"><div class="evalbar" id="ebar"><i></i></div><div class="board" id="board"></div></div>'+
     '<div class="nav"><button id="b0" type="button" aria-label="First move">&#171;</button><button id="b1" type="button" aria-label="Previous move">&#8249;</button><button id="b2" type="button" aria-label="Next move">&#8250;</button><button id="b3" type="button" aria-label="Last move">&#187;</button><button class="next" id="bn" type="button">Next mistake</button></div></div>'+
-    '<div class="side" id="side"></div></div></section>'+PATSEC+OPSEC;
+    '<div class="side" id="side"></div></div></section>';
   out(h);
-  renderGoal();
+  prog('<div class="progtop">'+GOALSEC+PCTSEC+'</div>'+ELOSEC+PATSEC+OPSEC);
+  renderGoal(); renderQuick();
   $('#share').onclick = () => shareCard().catch(() => {});
   state.games.forEach(g => { const b = document.getElementById(cid(g)); b.onclick = () => select(g.url, true); });
   $('#b0').onclick = () => go(0); $('#b1').onclick = () => go(state.ply-1);
@@ -3567,10 +3731,12 @@ $('#f').addEventListener('submit', ev => {
   ev.preventDefault();
   const v = $('#u').value.trim();
   if(!/^[A-Za-z0-9_-]{3,25}$/.test(v)){ msg('chess.com usernames are 3 to 25 letters, numbers, - or _.'); return; }
-  state.user = v; load();
+  state.user = v; compactUI(); $('#settings').open = false; load();
   if(curTab==='px') renderPractice();
 });
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab, true));
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { $('#settings').open = false; showTab(b.dataset.tab, true); });
+document.addEventListener('click', ev => { const st = $('#settings'); if(st.open && !st.contains(ev.target)) st.open = false; });
+document.addEventListener('keydown', ev => { if(ev.key==='Escape' && $('#settings').open){ $('#settings').open = false; $('#settings summary').focus(); } });
 $('#prev').onclick = () => { state.day = new Date(state.day.getFullYear(), state.day.getMonth(), state.day.getDate()-1); dayUI(); if(state.user) load(); };
 $('#next').onclick = () => { state.day = new Date(state.day.getFullYear(), state.day.getMonth(), state.day.getDate()+1); dayUI(); if(state.user) load(); };
 document.addEventListener('keydown', ev => {
@@ -3581,8 +3747,9 @@ document.addEventListener('keydown', ev => {
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const a = state.an[state.sel]; if(a && a.cls) drawGraph(a); renderElo(); }, 150); });
 dayUI();
 const saved = store.get('ct:user');
-if(saved){ $('#u').value = saved; state.user = saved; load(); }
-showTab(({'#practice':'px','#puzzles':'rush'})[location.hash] || 'day', false);
+if(saved){ $('#u').value = saved; state.user = saved; compactUI(); load(); }
+else landing();
+showTab(({'#progress':'prog','#practice':'px','#puzzles':'rush'})[location.hash] || 'day', false);
 }
 </script>
 </body>
