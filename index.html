@@ -308,6 +308,34 @@ html[data-tab="px"] .hero h1 br,html[data-tab="rush"] .hero h1 br{display:none}
 .endhud{grid-template-columns:repeat(3,minmax(0,1fr))}
 details.runlog summary{cursor:pointer;font-weight:600;padding:8px 0}
 @media(max-width:800px){.hud4 b{font-size:24px}.hud4 b.hearts{font-size:15px;line-height:24px;letter-spacing:0}.hud4 div{padding-left:10px}.final .big{font-size:56px}.fxi.pts{font-size:34px}.fxi b{font-size:20px}}
+.pcttop{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+.pcttop .big{font-stretch:125%;font-weight:900;font-size:56px;line-height:1;letter-spacing:-.02em}
+.pcttop .lbl{color:var(--soft);font-size:15px}
+.pctline{margin-top:10px;max-width:62ch;font-weight:500}
+.pctbar{position:relative;height:14px;background:var(--line);margin:34px 0 6px}
+.pctbar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--brass)}
+.pctbar .you{position:absolute;top:-8px;bottom:-8px;width:4px;margin-left:-2px;background:var(--ink)}
+.pctbar .tk{position:absolute;top:-26px;transform:translateX(-50%);font-size:12px;color:var(--soft);white-space:nowrap}
+.pctbar .tk i{position:absolute;left:50%;top:18px;width:1px;height:22px;background:var(--soft);opacity:.5}
+.pctaxis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+.pctsrc{margin-top:14px;max-width:66ch}
+.pctsrc summary{cursor:pointer;font-weight:600;padding:6px 0}
+.pctsrc p{margin-top:8px;font-size:15px;color:var(--soft)}
+.pctsrc a{color:var(--ink)}
+.tilt{border-left:4px solid var(--loss);background:color-mix(in srgb,var(--loss) 9%,transparent);padding:12px 16px;margin:14px 0 4px;max-width:66ch}
+.patgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px;margin-top:16px}
+.patgrid h3{font-size:18px;margin-bottom:6px}
+.patbig{font-stretch:125%;font-weight:900;font-size:48px;line-height:1.05}
+.patbig.down{color:var(--loss)}.patbig.up{color:var(--win)}
+.tod{list-style:none;padding:0;margin:0}
+.tod li{display:grid;grid-template-columns:150px minmax(0,1fr) 44px 70px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.tod li:last-child{border-bottom:1px solid var(--line)}
+.todn{font-weight:600;line-height:1.15}.todn small{display:block;color:var(--soft);font-weight:400;font-size:12px}
+.todbar{height:8px;background:var(--line)}.todbar i{display:block;height:100%;background:var(--win)}
+.todw{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.todg{color:var(--soft);font-size:13px;text-align:right}
+.sharebtn{margin-top:14px}
+@media(max-width:800px){.patgrid{grid-template-columns:minmax(0,1fr)}.pcttop .big{font-size:42px}.tod li{grid-template-columns:110px minmax(0,1fr) 40px 58px;gap:8px}}
 </style>
 </head>
 <body>
@@ -2476,7 +2504,7 @@ async function load(){
 }
 async function renderEmpty(gen){
   const today = sameDay(state.day, new Date());
-  out('<section style="margin-top:0"><div class="empty"><h2>No games '+(today?'today':'on '+dayName(state.day))+'</h2><p class="sub" id="last">Checking when '+esc(state.user)+' last played…</p></div></section>'+GOALSEC+ELOSEC+OPSEC);
+  out('<section style="margin-top:0"><div class="empty"><h2>No games '+(today?'today':'on '+dayName(state.day))+'</h2><p class="sub" id="last">Checking when '+esc(state.user)+' last played…</p></div></section>'+GOALSEC+ELOSEC+PCTSEC+OPSEC);
   renderGoal();
   try{
     const a = await archives();
@@ -2493,6 +2521,112 @@ async function renderEmpty(gen){
 }
 
 /* ---------- daily goal and streak ---------- */
+/* ---------- percentile estimate ---------- */
+// Rapid rating -> percentile points collected by a chess.com member from players' stats pages (forum post, Jul 8, 2023).
+const PCT_RAPID = [[514,37],[536,39.4],[545,40.4],[570,43.1],[579,44.1],[581,44.3],[585,44.8],[589,45.2],[600,46.4],[613,47.8],[632,49.9],[638,50.5],[661,52.8],[663,53.1],[668,53.6],[685,55.3],[699,56.7],[711,57.9],[718,58.6],[727,59.5],[738,60.6],[759,62.6],[790,65.5],[819,68.1],[833,69.3],[866,72],[918,75.8],[967,79],[1099,86.3],[1192,90.1],[1447,96.4]];
+const PCTSEC = '<section id="pct"></section>';
+function pctOf(r){
+  const T = PCT_RAPID;
+  if(r < T[0][0]) return {below:T[0][1]};
+  if(r > T[T.length-1][0]) return {above:T[T.length-1][1]};
+  for(let i=1;i<T.length;i++) if(r <= T[i][0]){ const [a,pa] = T[i-1], [b,pb] = T[i]; return {p: pa + (pb-pa)*(r-a)/(b-a)}; }
+}
+function ordinal(n){ const s = ['th','st','nd','rd'], v = n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function renderPct(){
+  const box = $('#pct'); if(!box) return;
+  const H = state.hist && state.hist.rapid, [, e] = Core.dayRange(state.day);
+  const upto = H ? H.filter(x => x.t < e) : [];
+  const r = upto.length ? upto[upto.length-1].r : (state.stats && state.stats.chess_rapid && state.stats.chess_rapid.last && state.stats.chess_rapid.last.rating);
+  if(!r){ box.innerHTML = state.hist ? '<h2>Where you stand</h2><p class="sub">This needs a rapid rating. Play a few rapid games and your estimate shows up here.</p>' : ''; return; }
+  const P = pctOf(r);
+  let big, line, mark;
+  if(P.p != null){
+    const p = Math.round(P.p/5)*5; mark = P.p;
+    big = 'About '+ordinal(p);
+    line = 'With a rapid rating of '+r+', you\'re rated higher than about '+p+'% of chess.com members who have a rapid rating. '+(p < 50 ? 'That puts you in the bottom '+(100-p >= 50 ? 'half' : (100-p)+'%')+', and '+(632 - r)+' more points would get you to the middle.' : p >= 90 ? 'That\'s the top '+(100-p)+'%.' : 'That puts you in the top '+(100-p)+'%.');
+  } else if(P.below != null){
+    mark = P.below*.6; big = 'Below '+ordinal(P.below);
+    line = 'With a rapid rating of '+r+', you\'re somewhere below the '+ordinal(P.below)+' percentile. The data I have stops at 514, so I can\'t be more exact.';
+  } else {
+    mark = 98; big = 'Above '+ordinal(Math.floor(P.above));
+    line = 'With a rapid rating of '+r+', you\'re above the '+ordinal(Math.floor(P.above))+' percentile, in the top few percent. The data I have stops at 1447.';
+  }
+  const ticks = [[600,'600'],[1000,'1000'],[1447,'1450']].map(([rr, lb]) => { const q = pctOf(rr).p; return '<span class="tk" style="left:'+q+'%"><i></i>'+lb+'</span>'; }).join('');
+  box.innerHTML = '<h2>Where you stand</h2>'+
+    '<div class="pcttop"><span class="big">'+esc(big)+'</span><span class="lbl">percentile, rapid, estimated</span></div>'+
+    '<p class="pctline">'+esc(line)+'</p>'+
+    '<div class="pctbar" role="img" aria-label="Estimated percentile '+Math.round(mark)+' out of 100"><i class="fill" style="width:'+mark+'%"></i><i class="you" style="left:'+mark+'%"></i>'+ticks+'</div>'+
+    '<div class="pctaxis"><span>Lowest rated</span><span>Highest rated</span></div>'+
+    '<details class="pctsrc"><summary>Where this number comes from</summary><p>chess.com doesn\'t publish percentile data for everyone to use, so this is an estimate from rating and percentile pairs that a chess.com member copied from players\' stats pages and posted in July 2023. A later post from August 2024 put a 1000 rapid rating at the 81st percentile, which matches this data closely. chess.com counts everyone with a rapid rating, not just people who played today. Ratings drift over time, so treat this as a rough guide. Blitz and bullet aren\'t covered because there\'s no similar public data for them.</p>'+
+    '<p><a href="https://www.chess.com/forum/view/general/rapid-rating-percentiles" target="_blank" rel="noopener">Rating and percentile data, July 2023</a><br><a href="https://www.chess.com/forum/view/general/til-5-years-ago-a-1000-rapid-rating-was-49th-percentile-today-its-the-81st" target="_blank" rel="noopener">1000 rating at the 81st percentile, August 2024</a><br><a href="https://support.chess.com/en/articles/8572866-what-is-percentile" target="_blank" rel="noopener">How chess.com defines percentile</a></p></details>';
+}
+
+/* ---------- patterns: tilt and time of day ---------- */
+const PATSEC = '<section id="pat"></section>';
+function renderPat(){
+  const box = $('#pat'); if(!box) return;
+  if(!state.allGames){ box.innerHTML = ''; return; }
+  const [, e] = Core.dayRange(state.day), from = e - 90*864e5;
+  const gs = state.allGames.filter(g => g.end_time*1000 >= from && g.end_time*1000 < e).sort((a,b) => a.end_time-b.end_time);
+  if(gs.length < 15){ box.innerHTML = ''; return; }
+  const res = gs.map(g => Core.outcome(g, state.user).kind);
+  const rate = a => a.length ? Math.round(100*a.filter(x => x==='win').length/a.length) : null;
+  const overall = rate(res), afterL2 = [], afterW2 = [];
+  for(let i=2;i<res.length;i++){
+    const gap = gs[i].end_time - gs[i-1].end_time; if(gap > 3*3600) continue;
+    if(res[i-1]==='loss' && res[i-2]==='loss') afterL2.push(res[i]);
+    if(res[i-1]==='win' && res[i-2]==='win') afterW2.push(res[i]);
+  }
+  const SL = [['Morning','6 AM to noon',6,12],['Afternoon','noon to 6 PM',12,18],['Evening','6 PM to midnight',18,24],['Late night','midnight to 6 AM',0,6]];
+  const slots = SL.map(([n, span, a, b]) => { const r = gs.filter(g => { const hr = new Date(g.end_time*1000).getHours(); return hr>=a && hr<b; }).map(g => Core.outcome(g, state.user).kind); return {n, span, games:r.length, w:rate(r)}; });
+  const usable = slots.filter(s => s.games >= 5), bestS = usable.slice().sort((a,b) => b.w-a.w)[0], worstS = usable.slice().sort((a,b) => a.w-b.w)[0];
+  // tilt today: losses in a row at the end of the selected day
+  const day = (state.games||[]).slice().sort((a,b) => a.end_time-b.end_time).map(g => Core.outcome(g, state.user).kind);
+  let streakL = 0; for(let i=day.length-1; i>=0 && day[i]==='loss'; i--) streakL++;
+  let h = '<h2>Your patterns</h2><p class="sub">From your last 3 months of games.</p>';
+  if(streakL >= 3 && sameDay(state.day, new Date())) h += '<div class="tilt"><b>You\'ve lost your last '+streakL+' games today.</b> '+(afterL2.length >= 5 && rate(afterL2) < overall ? 'After two losses in a row you win '+rate(afterL2)+'% of the next game, compared with '+overall+'% overall. A short break might help.' : 'A short break before the next one can help.')+'</div>';
+  h += '<div class="patgrid"><div><h3>After a losing streak</h3>';
+  if(afterL2.length >= 5){
+    const d = rate(afterL2) - overall;
+    h += '<p class="patbig '+(d<=-5?'down':d>=5?'up':'flat')+'">'+rate(afterL2)+'%</p><p>Your win rate in the next game after losing two in a row (within a few hours), from '+afterL2.length+' games. Your overall win rate is '+overall+'%.'+(d<=-5 ? ' You tend to keep losing once a slide starts, so that\'s a good moment to take a break.' : d>=5 ? ' You bounce back well after losses.' : ' Losses don\'t seem to throw you off.')+'</p>';
+  } else h += '<p class="sub">Not enough back-to-back losses yet to tell.</p>';
+  if(afterW2.length >= 5) h += '<p class="sub" style="margin-top:6px">After winning two in a row you win '+rate(afterW2)+'% of the next game.</p>';
+  h += '</div><div><h3>Best time to play</h3><ul class="tod">'+slots.map(s => '<li><span class="todn">'+s.n+'<small>'+s.span+'</small></span><span class="todbar"><i style="width:'+(s.w||0)+'%"></i></span><span class="todw">'+(s.games ? s.w+'%' : '–')+'</span><span class="todg">'+s.games+' game'+(s.games===1?'':'s')+'</span></li>').join('')+'</ul>';
+  if(bestS && worstS && bestS !== worstS && bestS.w - worstS.w >= 10) h += '<p style="margin-top:8px">You win most in the '+bestS.n.toLowerCase()+' ('+bestS.w+'%) and least '+(worstS.n==='Late night'?'late at night':'in the '+worstS.n.toLowerCase())+' ('+worstS.w+'%).</p>';
+  h += '</div></div>';
+  box.innerHTML = h;
+}
+
+/* ---------- share card ---------- */
+async function shareCard(){
+  const s = Core.summarize(state.games, state.user), n = s.played;
+  const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  try{ await document.fonts.load('900 120px Archivo'); await document.fonts.load('600 30px Archivo'); }catch(e){}
+  const F = (w, px, stretch) => { c.font = (stretch?'ultra-expanded ':'')+w+' '+px+'px Archivo, Arial, sans-serif'; try{ c.fontStretch = stretch ? 'ultra-expanded' : 'normal'; }catch(e){} };
+  c.fillStyle = '#26332f'; c.fillRect(0,0,W,H);
+  c.fillStyle = '#9c7019'; c.fillRect(0,H-14,W,14);
+  // little board corner
+  for(let i=0;i<8;i++) for(let j=0;j<8;j++){ c.fillStyle = (i+j)%2 ? '#5f7470' : '#f3f0ea'; c.globalAlpha = .22; c.fillRect(W-330+i*40, 40+j*40, 40, 40); }
+  c.globalAlpha = 1;
+  c.fillStyle = '#eef0ec'; F(900, 56, true); c.fillText('Chess today', 60, 100);
+  c.fillStyle = '#a9b9b4'; F(600, 30); c.fillText(state.user+', '+dayName(state.day), 60, 150);
+  const won = s.win + s.draw/2, lost = s.loss + s.draw/2, fmt = x => (x%1 ? (Math.floor(x)||'')+'½' : String(x));
+  c.fillStyle = '#eef0ec'; F(900, 190, true); c.fillText(fmt(won)+'–'+fmt(lost), 52, 360);
+  c.fillStyle = '#a9b9b4'; F(600, 30); c.fillText(s.win+' won, '+s.loss+' lost'+(s.draw?', '+s.draw+' drawn':'')+' from '+n+' game'+(n===1?'':'s'), 60, 410);
+  const seq = state.games.slice().sort((a,b) => a.end_time-b.end_time).map(g => Core.outcome(g, state.user).kind).slice(0, 24);
+  seq.forEach((k, i) => { c.fillStyle = k==='win' ? '#2b7350' : k==='loss' ? '#a53a2f' : '#6f7b77'; c.fillRect(60+i*44, 440, 36, 36); c.fillStyle = '#fff'; F(800, 20); c.fillText(k==='win'?'W':k==='loss'?'L':'D', 60+i*44+(k==='win'?7:10), 466); });
+  const bits = [];
+  Object.keys(s.classes).forEach(k => bits.push(CLSNAME(k)+' '+s.ratings[k]));
+  const goal = store.get(goalKey()); if(goal && state.allGames){ const G = goalStats(goal); bits.push(G.cur+' day goal streak'); }
+  c.fillStyle = '#d6a84c'; F(800, 32); c.fillText(bits.join('     '), 60, 545);
+  c.fillStyle = '#a9b9b4'; F(500, 22); c.fillText(location.host ? location.host+location.pathname.replace(/index\.html$/,'') : 'Chess today', 60, 590);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  const name = 'chess-today-'+dkey(state.day.getTime())+'.png';
+  const file = new File([blob], name, {type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[file]}) && matchMedia('(pointer:coarse)').matches){ try{ await navigator.share({files:[file], title:'My chess day'}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 const GOALSEC = '<section id="goal"></section>';
 const OPSEC = '<section id="ops"></section>';
 function goalKey(){ return 'ct:goal:'+state.user.toLowerCase(); }
@@ -2627,7 +2761,7 @@ async function loadRatings(gen){
     let games = [];
     for(const url of urls){ const d = await monthAt(url); if(gen!==state.gen) return; if(d && d.games) games = games.concat(d.games); }
     state.hist = Core.ratingSeries(games, state.user); state.stats = stats; state.allGames = games;
-    renderElo(); renderGoal(); renderOps();
+    renderElo(); renderGoal(); renderPct(); renderOps(); renderPat();
     state.games.forEach(g => updateDelta(g));
   }catch(err){
     if(gen!==state.gen) return;
@@ -3292,15 +3426,16 @@ function render(){
     '<div class="score"><div class="big" aria-label="Score '+s.win+' won, '+s.loss+' lost, '+s.draw+' drawn">'+pts(won)+'<span class="dash">–</span>'+pts(lost)+'</div>'+
     '<div class="meta2"><div class="results" aria-label="Results in the order played">'+seq+'</div>'+
     '<p class="sub">'+s.win+' won, '+s.loss+' lost'+(s.draw?', '+s.draw+' drawn':'')+'. Win rate '+Math.round(100*s.win/n)+'%.</p>'+
-    '<div class="chips">'+Object.keys(s.classes).map(c => '<span class="chip">'+esc(c[0].toUpperCase()+c.slice(1))+' <b>'+esc(s.ratings[c])+'</b> after '+s.classes[c]+' game'+(s.classes[c]===1?'':'s')+'</span>').join('')+'</div></div></div></section>'+
-    GOALSEC+ELOSEC+
+    '<div class="chips">'+Object.keys(s.classes).map(c => '<span class="chip">'+esc(c[0].toUpperCase()+c.slice(1))+' <b>'+esc(s.ratings[c])+'</b> after '+s.classes[c]+' game'+(s.classes[c]===1?'':'s')+'</span>').join('')+'</div><button class="linkbtn sharebtn" id="share" type="button">Save today as an image</button></div></div></section>'+
+    GOALSEC+ELOSEC+PCTSEC+
     '<section><h2>Moves that cost you '+esc(day)+'</h2><div class="worst" id="worst"><p class="sub">Stockfish is checking your games. Results fill in as each game finishes.</p></div></section>'+
     '<section><h2>Games</h2><div class="games" id="games">'+state.games.map(card).join('')+'</div></section>'+
     '<section id="vsec" hidden><div class="viewer"><div><div class="boardbox"><div class="evalbar" id="ebar"><i></i></div><div class="board" id="board"></div></div>'+
     '<div class="nav"><button id="b0" type="button" aria-label="First move">&#171;</button><button id="b1" type="button" aria-label="Previous move">&#8249;</button><button id="b2" type="button" aria-label="Next move">&#8250;</button><button id="b3" type="button" aria-label="Last move">&#187;</button><button class="next" id="bn" type="button">Next mistake</button></div></div>'+
-    '<div class="side" id="side"></div></div></section>'+OPSEC;
+    '<div class="side" id="side"></div></div></section>'+PATSEC+OPSEC;
   out(h);
   renderGoal();
+  $('#share').onclick = () => shareCard().catch(() => {});
   state.games.forEach(g => { const b = document.getElementById(cid(g)); b.onclick = () => select(g.url, true); });
   $('#b0').onclick = () => go(0); $('#b1').onclick = () => go(state.ply-1);
   $('#b2').onclick = () => go(state.ply+1); $('#b3').onclick = () => go(1e9);
