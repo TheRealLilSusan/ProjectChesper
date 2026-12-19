@@ -514,6 +514,19 @@ details.bdet summary{cursor:pointer;font-weight:700;padding:8px 0}
 .tcard.mis{border-left:6px solid var(--brass)}
 @media(max-width:800px){.trow{grid-template-columns:minmax(0,1fr) 70px auto;gap:8px;font-size:14px}}
 .hud4{grid-template-columns:1.4fr 1fr 1fr 1.25fr}
+/* round 7 sweep 4: ranks, chart, new modes */
+.rrow{display:flex;align-items:center;gap:8px}
+.rank{display:inline-block;width:22px;height:26px;flex:none;clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);background:var(--rk,#8a6a4a);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.rank.big{width:34px;height:40px}
+.rank.r0{--rk:#8b6b4c}.rank.r1{--rk:#b07a45}.rank.r2{--rk:#a9b2b7}.rank.r3{--rk:#d4a832}.rank.r4{--rk:#5fb3a8}.rank.r5{--rk:#6ea7e8}.rank.r6{--rk:#a35ad6}
+.qline.rk{font-weight:600}
+.mode.locked{opacity:.55;cursor:not-allowed;border-style:dashed}
+.mode.locked:hover{border-color:var(--line)}
+.rchart{width:100%;height:auto;display:block}
+.rchart .rl{fill:none;stroke:var(--brass);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.rchart .rd{fill:var(--brass)}
+.rchart .tl{stroke:var(--line);stroke-dasharray:4 4}
+.rchart .tt{fill:var(--soft);font-size:12px}
 
 </style>
 </head>
@@ -3329,6 +3342,8 @@ window.CT_RU = RU;
 const MODES = {
   survival: {name:'Survival', desc:'3 lives. Each puzzle has its own clock, and puzzles get harder and faster as you go. A 5-puzzle combo wins back a life.', rated:true},
   sprint: {name:'3-minute sprint', desc:'One 3-minute clock and no lives. A wrong move costs 10 seconds. Solve as many as you can.', rated:true},
+  streak: {name:'Streak', desc:'No clock. Puzzles climb one step at a time, and one mistake ends it. Trains you to check before you move.', rated:true, lvl:3},
+  blitz: {name:'1-minute blitz', desc:'60 seconds on one clock. A wrong move costs 5 seconds. Pure pattern speed.', rated:true, lvl:5},
   review: {name:'Review', desc:'No clock. Try the puzzles you missed until they stick.', rated:false},
   daily: {name:'Daily challenge', desc:'The same 10 puzzles for everyone today. One try each.', rated:true},
   theme: {name:'Tactic training', desc:'10 puzzles of one tactic at your level, no clock.', rated:true}
@@ -3355,20 +3370,31 @@ const ACH = [
   ['master5','It stuck','Clear 5 puzzles from your review deck for good'],
   ['mission','On a mission','Finish all 3 daily missions'],
   ['tactic8','Well rounded','Solve puzzles in 8 different tactics'],
-  ['train10','Focused','Finish a 10-puzzle tactic training set']
+  ['train10','Focused','Finish a 10-puzzle tactic training set'],
+  ['streak10','Careful','Solve 10 in a row in Streak mode'],
+  ['blitz10','Quick hands','Solve 10 in a 1-minute blitz'],
+  ['gold','Gold rank','Reach Gold rank (puzzle rating 1400)']
 ];
 function levelOf(n){ return Math.min(LEVELS.length-1, Math.floor(n/4)); }
 function multOf(c){ return c>=8 ? 3 : c>=5 ? 2 : c>=3 ? 1.5 : 1; }
 function limitFor(k){ return Math.max(15, 60 - k*4); }
-function bestsGet(){ const B = store.get('ct:rush2') || {}; for(const m of ['survival','sprint']) B[m] = B[m] || {pts:0, solved: m==='survival' ? Math.max(0, +store.get('ct:rushbest')||0) : 0, combo:0}; return B; }
+const TOTAL = {sprint:180000, blitz:60000}, PENALTY = {sprint:10000, blitz:5000};
+function isTotal(m){ return m==='sprint' || m==='blitz'; }
+const RANKS = [[0,'Wood'],[800,'Bronze'],[1100,'Silver'],[1400,'Gold'],[1700,'Platinum'],[2000,'Diamond'],[2300,'Master']];
+function rankOf(r){ let i = 0; while(i < RANKS.length-1 && r >= RANKS[i+1][0]) i++; return i; }
+function rankBadge(i, big){ return '<span class="rank r'+i+(big?' big':'')+'" aria-hidden="true"></span>'; }
+function bestsGet(){ const B = store.get('ct:rush2') || {}; for(const m of ['survival','sprint','streak','blitz']) B[m] = B[m] || {pts:0, solved: m==='survival' ? Math.max(0, +store.get('ct:rushbest')||0) : 0, combo:0}; return B; }
 function achGet(){ return store.get('ct:ach') || {}; }
 
 /* puzzle rating, XP and streak, kept on this device */
 function prGet(){ return store.get('ct:pr') || {r:1000, n:0, hist:[]}; }
 function rateUpdate(pr, s){
   const P = prGet(), k = P.n < 20 ? 40 : P.n < 60 ? 28 : 18;
-  const e = 1/(1+Math.pow(10, (pr - P.r)/400)), d = Math.round(k*(s - e));
+  const e = 1/(1+Math.pow(10, (pr - P.r)/400)), d = Math.round(k*(s - e)), rk0 = rankOf(P.r);
   P.r = Math.max(400, Math.min(3000, P.r + d)); P.n++;
+  const rk1 = rankOf(P.r);
+  if(rk1 > rk0 && P.n > 5){ setTimeout(() => { fx('<b>Promoted</b><span>'+RANKS[rk1][1]+' rank</span>', 'level'); confetti(); Snd.play('level', .45); }, 500); }
+  if(rk1 >= 3) unlock('gold');
   P.hist.push([Date.now(), P.r]); if(P.hist.length > 400) P.hist.splice(0, P.hist.length-400);
   store.set('ct:pr', P);
   if(P.r >= 1500) unlock('r1500'); if(P.r >= 1800) unlock('r1800');
@@ -3509,7 +3535,7 @@ function confetti(){
   for(let i = 0; i < 110; i++) P.push({x:w/2, y:h*.45, vx:(Math.random()-.5)*12, vy:-Math.random()*11-3, s:4+Math.random()*5, c:cols[i%cols.length], r:Math.random()*6, vr:(Math.random()-.5)*.4});
   let f = 0; (function step(){ g.clearRect(0,0,w,h); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.vx *= .99; p.r += p.vr; g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); g.restore(); }); if(++f < 90) requestAnimationFrame(step); else cv.remove(); })();
 }
-function targetFor(){ return RU.mode==='sprint' ? RU.r0 - 350 + RU.score*35 : RU.mode==='theme' ? RU.r0 - 150 + RU.k*25 : RU.r0 - 250 + RU.k*55; }
+function targetFor(){ return RU.mode==='blitz' ? RU.r0 - 450 + RU.score*30 : RU.mode==='streak' ? RU.r0 - 300 + RU.k*40 : RU.mode==='sprint' ? RU.r0 - 350 + RU.score*35 : RU.mode==='theme' ? RU.r0 - 150 + RU.k*25 : RU.r0 - 250 + RU.k*55; }
 
 function unlock(id){
   const A = achGet(); if(A[id]) return;
@@ -3658,10 +3684,21 @@ function profileHtml(){
   const R = prGet(), P = ppGet(), L = plvl(P.xp), st = streakOf(P.days), td = P.days[todayKey()]||0, wd = weekDelta();
   const into = P.xp - xpFor(L), need = xpFor(L+1) - xpFor(L);
   return '<div class="plcard">'+
-    '<div><span class="qlbl">Puzzle rating</span><b>'+R.r+'</b><span class="qline'+(wd>0?' up':wd<0?' down':'')+'">'+(R.n ? (wd==null||wd===0 ? R.n+' puzzles played' : (wd>0?'+':'−')+Math.abs(wd)+' this week') : 'Starts at 1000')+'</span></div>'+
+    '<div><span class="qlbl">Puzzle rating</span><b class="rrow">'+rankBadge(rankOf(R.r))+R.r+'</b><span class="qline rk">'+RANKS[rankOf(R.r)][1]+(rankOf(R.r) < RANKS.length-1 ? ', '+(RANKS[rankOf(R.r)+1][0]-R.r)+' to '+RANKS[rankOf(R.r)+1][1] : '')+'</span><span class="qline'+(wd>0?' up':wd<0?' down':'')+'">'+(R.n ? (wd==null||wd===0 ? R.n+' puzzles played' : (wd>0?'+':'−')+Math.abs(wd)+' this week') : 'Starts at 1000')+'</span></div>'+
     '<div><span class="qlbl">Streak</span><b>'+st+'<small> day'+(st===1?'':'s')+'</small></b><span class="qline'+(td?' up':'')+'">'+(td ? td+' solved today' : st ? 'Solve one today to keep it' : 'Solve one to start')+'</span></div>'+
     '<div><span class="qlbl">Level '+L+'</span><span class="xpbar"><i style="width:'+Math.round(100*into/need)+'%"></i></span><span class="qline">'+(need-into)+' XP to level '+(L+1)+'</span></div>'+
     '</div>';
+}
+function chartCard(){
+  const H = prGet().hist; if(H.length < 4) return '';
+  const pts = H.slice(-150), W = 600, Hh = 150, pad = 6;
+  let lo = Math.min(...pts.map(x => x[1])), hi = Math.max(...pts.map(x => x[1])); lo = Math.floor((lo-30)/50)*50; hi = Math.ceil((hi+30)/50)*50;
+  const X = i => pad + i*(W-2*pad)/Math.max(1, pts.length-1), Y = r => Hh - pad - (r-lo)*(Hh-2*pad)/Math.max(1, hi-lo);
+  const lines = RANKS.filter(r => r[0] > lo && r[0] < hi).map(r => '<line x1="0" x2="'+W+'" y1="'+Y(r[0]).toFixed(1)+'" y2="'+Y(r[0]).toFixed(1)+'" class="tl"/><text x="'+(W-4)+'" y="'+(Y(r[0])-4).toFixed(1)+'" text-anchor="end" class="tt">'+r[1]+'</text>').join('');
+  const d = pts.map((x, i) => (i?'L':'M')+X(i).toFixed(1)+' '+Y(x[1]).toFixed(1)).join(' ');
+  const first = pts[0][1], last = pts[pts.length-1][1], best = Math.max(...pts.map(x => x[1]));
+  return '<div class="tcard chart"><div class="thead"><div><span class="qlbl">Puzzle rating, last '+pts.length+' puzzles</span><b class="dt">'+(last-first >= 0 ? '+' : '−')+Math.abs(last-first)+' since then, best '+best+'</b></div></div>'+
+    '<svg viewBox="0 0 '+W+' '+Hh+'" class="rchart" role="img" aria-label="Puzzle rating went from '+first+' to '+last+'">'+lines+'<path d="'+d+'" class="rl"/><circle cx="'+X(pts.length-1).toFixed(1)+'" cy="'+Y(last).toFixed(1)+'" r="4" class="rd"/></svg></div>';
 }
 function rushIdle(over){
   const B = bestsGet(), A = achGet(), got = ACH.filter(a => A[a[0]]).length;
@@ -3692,17 +3729,17 @@ function rushIdle(over){
   } else if(over){
     const m = RU.mode, b = B[m], rec = RU.rec || {}, R = prGet(), dr = R.r - RU.r0, missed = RU.log.filter(x => !x.ok && x.p);
     const P = ppGet(), L0 = plvl(RU.xp0), L1 = plvl(P.xp);
-    h += '<p class="sub">'+esc(MODES[m].name)+', '+esc(over==='lives'?'out of lives':over==='time'?'time is up':'run ended')+'</p>'+
-      '<div class="final"><span class="big">'+RU.pts.toLocaleString()+'</span><span class="lbl">points'+(rec.pts?' <b class="rec">New best</b>':'')+'</span></div>'+
+    h += '<p class="sub">'+esc(MODES[m].name)+', '+esc(over==='lives'?'out of lives':over==='time'?'time is up':over==='miss'?'one mistake ends it':'run ended')+'</p>'+
+      (m==='streak' ? '<div class="final"><span class="big">'+RU.score+'</span><span class="lbl">in a row'+(rec.solved?' <b class="rec">New best</b>':'')+'</span></div>' : '<div class="final"><span class="big">'+RU.pts.toLocaleString()+'</span><span class="lbl">points'+(rec.pts?' <b class="rec">New best</b>':'')+'</span></div>')+
       '<div class="hud endhud"><div><b>'+RU.score+'</b><span>solved'+(rec.solved?' <i class="rec">best</i>':'')+'</span></div><div><b>'+RU.bestCombo+'</b><span>best combo'+(rec.combo?' <i class="rec">best</i>':'')+'</span></div><div><b class="'+(dr>0?'upc':dr<0?'downc':'')+'">'+(dr>0?'+':dr<0?'−':'±')+Math.abs(dr)+'</b><span>rating, now '+R.r+'</span></div></div>'+
-      '<p>You reached <b>'+LEVELS[levelOf(RU.score)]+'</b> level and earned <b>'+(P.xp - RU.xp0)+' XP</b>'+(L1 > L0 ? ', which took you to player level '+L1 : '')+'.'+(RU.mines ? ' You fixed '+RU.mines+' of your own past mistake'+(RU.mines===1?'':'s')+'.' : '')+' Your best '+esc(m==='sprint'?'sprint':'survival')+' score is '+b.pts.toLocaleString()+' points.</p>';
+      '<p>You reached <b>'+LEVELS[levelOf(RU.score)]+'</b> level and earned <b>'+(P.xp - RU.xp0)+' XP</b>'+(L1 > L0 ? ', which took you to player level '+L1 : '')+'.'+(RU.mines ? ' You fixed '+RU.mines+' of your own past mistake'+(RU.mines===1?'':'s')+'.' : '')+(m==='streak' ? ' Your best streak is '+b.solved+'.' : ' Your best '+esc(MODES[m].name.toLowerCase())+' score is '+b.pts.toLocaleString()+' points.')+'</p>';
     if(RU.newAch.length) h += '<h3 style="margin-top:16px">New badges</h3>'+'<div class="badges">'+RU.newAch.map(id => { const a = ACH.find(x => x[0]===id); return '<div class="bdg got new"><b>'+esc(a[1])+'</b><span>'+esc(a[2])+'</span></div>'; }).join('')+'</div>';
     h += '<div class="row2" style="margin-top:14px">'+(missed.length ? '<button type="button" class="sbtn pri" id="rreview">Retry the '+missed.length+' you missed</button><button type="button" class="sbtn" id="rstart" data-mode="'+m+'">Play again</button>' : '<button type="button" class="sbtn pri" id="rstart" data-mode="'+m+'">Play again</button>')+'<button type="button" class="sbtn" data-mode="'+(m==='survival'?'sprint':'survival')+'">Try '+esc(MODES[m==='survival'?'sprint':'survival'].name)+'</button></div>';
     h += '<details class="runlog"><summary>Puzzles in this run</summary>'+RU.log.map((x, i) => '<div>'+(x.ok?'<span class="ok" aria-label="Solved">✓</span>':'<span class="no" aria-label="Missed">✗</span>')+' Puzzle '+(i+1)+(x.p && x.p.mine ? ', from your game vs '+esc(x.p.mine.opp) : ', rated '+esc(x.rating))+(x.themes&&x.themes.length ? ', '+esc(x.themes.slice(0,2).map(themeName).join(', ')) : '')+(x.ok?', +'+x.pts+' points':'')+'. '+(x.p && x.p.mine ? '<a href="'+esc(x.p.mine.url)+'" target="_blank" rel="noopener">Open the game</a>' : '<a href="https://lichess.org/training/'+esc(encodeURIComponent(x.id))+'" target="_blank" rel="noopener">See it on Lichess</a>')+'</div>').join('')+'</details>';
   } else {
     h += profileHtml()+
-      '<div class="modes mgrid">'+['survival','sprint'].map((m, i) => '<button type="button" class="mode'+(i===0?' mpri':'')+'" '+(i===0?'id="rstart" ':'')+'data-mode="'+m+'"><b>'+esc(MODES[m].name)+'</b><span>'+esc(MODES[m].desc)+'</span><em>'+(B[m].pts ? 'Best: '+B[m].pts.toLocaleString()+' points, '+B[m].solved+' solved' : 'No runs yet')+'</em></button>').join('')+'</div>'+
-      '<p class="rmine" id="rmine"></p>'+dailyCard()+missionsCard()+deckCard()+tacticsCard()+
+      '<div class="modes mgrid">'+['survival','sprint','streak','blitz'].map((m, i) => { const lk = MODES[m].lvl && plvl(ppGet().xp) < MODES[m].lvl; return '<button type="button" class="mode'+(i===0?' mpri':'')+(lk?' locked':'')+'" '+(i===0?'id="rstart" ':'')+(lk ? 'disabled ' : 'data-mode="'+m+'"')+'><b>'+esc(MODES[m].name)+'</b><span>'+esc(MODES[m].desc)+'</span><em>'+(lk ? 'Unlocks at player level '+MODES[m].lvl : m==='streak' ? (B[m].solved ? 'Best streak: '+B[m].solved : 'No runs yet') : B[m].pts ? 'Best: '+B[m].pts.toLocaleString()+' points, '+B[m].solved+' solved' : 'No runs yet')+'</em></button>'; }).join('')+'</div>'+
+      '<p class="rmine" id="rmine"></p>'+dailyCard()+missionsCard()+deckCard()+tacticsCard()+chartCard()+
       '<p class="sub">Puzzles are picked to match your puzzle rating, so they stay hard enough to teach you something. Solve one and your rating goes up; miss one and it goes down. Fast solves and combos score more points (1.5x at 3 in a row, 2x at 5, 3x at 8).</p>'+
       '<details class="bdet"><summary>Badges, '+got+' of '+ACH.length+'</summary>'+badgesHtml()+'</details>'+
       '<p class="sub" style="margin-top:12px">'+PZB.p.length.toLocaleString()+' puzzles from the Lichess puzzle database, which is free for anyone to use. Your rating and progress stay on this device.</p>';
@@ -3721,40 +3758,43 @@ function rushIdle(over){
 }
 function rushStart(mode, queue, deck, theme){
   mode = MODES[mode] ? mode : 'survival';
+  if(MODES[mode].lvl && plvl(ppGet().xp) < MODES[mode].lvl) mode = 'survival';
   if(mode==='review' && !(queue && queue.length)) mode = 'survival';
   if(mode==='theme' && !(theme && bankThemes()[theme])) mode = 'survival';
   if(mode==='daily'){ const d = dailyToday(); if(d && d.done){ rushIdle(); return; } queue = dailySet(dailyNo()).slice(d ? d.res.length : 0); }
   Object.assign(RU, {on:true, mode, k:0, lives:3, score:0, pts:0, combo:0, bestCombo:0, hints: mode==='review' || mode==='theme' ? 99 : 2, boosts: mode==='survival'?1:0, noHintRun:0, fastest:null, log:[], newAch:[], rec:null, busy:false, p:null, gen: RU.gen+1, used:new Set(), r0: prGet().r, queue: queue ? queue.slice() : null, xp0: ppGet().xp, mines:0, pausedAt:0, deck: !!deck, dk0: mode==='daily' && dailyToday() ? dailyToday().res.length : 0, dsec0: mode==='daily' && dailyToday() ? dailyToday().secs : 0, tstart: performance.now(), theme: mode==='theme' ? theme : null});
-  RU.end = mode==='sprint' ? performance.now() + 180000 : 0;
+  RU.end = isTotal(mode) ? performance.now() + TOTAL[mode] : 0;
+  if(mode==='streak') RU.hints = 1;
   Snd.play('start');
   fx('<b>'+esc(mode==='daily' ? 'Daily #'+dailyNo() : RU.deck ? 'Review deck' : mode==='theme' ? themeName(theme)[0].toUpperCase()+themeName(theme).slice(1) : MODES[mode].name)+'</b><span>'+(mode==='review'||mode==='daily'||mode==='theme'?'Take your time':'Go!')+'</span>', 'banner');
   rushNext();
   const bx = $('#rboard').getBoundingClientRect(); if(bx.top < 0 || bx.bottom > innerHeight) $('#rush').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth', block:'start'});
 }
 function clockText(){
-  if(RU.mode==='review' || RU.mode==='theme') return '–';
+  if(RU.mode==='review' || RU.mode==='theme' || RU.mode==='streak') return '–';
   if(RU.mode==='daily') return fmtT(RU.dsec0 + (performance.now() - RU.tstart)/1000);
-  if(RU.mode==='sprint'){ const s = Math.max(0, Math.ceil((RU.end - performance.now())/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  if(isTotal(RU.mode)){ const s = Math.max(0, Math.ceil((RU.end - performance.now())/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
   return String(RU.limit||60);
 }
 function hud(){
   if(RU.mode==='daily'){ const d = dailyToday(), res = d ? d.res : []; return '<div class="hud hud4"><div><b>'+(res.length+1 > 10 ? 10 : res.length+1)+'<small>/10</small></b><span>puzzle</span></div><div><b>'+res.filter(Boolean).length+'</b><span>solved</span></div><div><b id="rsec">'+clockText()+'</b><span>time</span></div><div><b>'+prGet().r+'</b><span>rating</span></div></div><span class="dgrid run">'+Array.from({length:10}, (_, i) => '<i class="'+(i < res.length ? (res[i]?'y':'n') : i===res.length ? 'cur' : '')+'"></i>').join('')+'</span>'; }
+  if(RU.mode==='streak') return '<div class="hud hud4"><div><b>'+RU.score+'</b><span>streak</span></div><div><b>'+(bestsGet().streak.solved||0)+'</b><span>best</span></div><div><b>–</b><span>no clock</span></div><div><b>'+prGet().r+'</b><span>rating</span></div></div>';
   if(RU.mode==='theme') return '<div class="hud hud4"><div><b>'+Math.min(10, RU.k+1)+'<small>/10</small></b><span>puzzle</span></div><div><b>'+RU.score+'</b><span>solved</span></div><div><b>'+RU.combo+'</b><span>in a row</span></div><div><b>'+prGet().r+'</b><span>rating</span></div></div>';
   if(RU.mode==='review') return '<div class="hud hud4"><div><b>'+(RU.k+1)+'<small>/'+(RU.k+RU.queue.length+(RU.p?1:0))+'</small></b><span>puzzle</span></div><div><b>'+RU.score+'</b><span>solved</span></div><div><b>–</b><span>no clock</span></div><div><b>'+prGet().r+'</b><span>rating</span></div></div>';
   const mult = multOf(RU.combo);
-  const third = RU.mode==='sprint' ? '<div><b>'+RU.score+'</b><span>solved</span></div>' :
+  const third = isTotal(RU.mode) ? '<div><b>'+RU.score+'</b><span>solved</span></div>' :
     '<div><b class="hearts" aria-label="'+RU.lives+' lives left">'+'♥'.repeat(RU.lives)+'<span style="opacity:.25">'+'♥'.repeat(3-RU.lives)+'</span></b><span>lives</span></div>';
   const lv = levelOf(RU.score), into = RU.score - lv*4, top = lv===LEVELS.length-1;
   return '<div class="hud hud4"><div><b id="rpts">'+RU.pts.toLocaleString()+'</b><span>points</span></div>'+
     '<div class="'+(RU.combo>=3?'hot':'')+'"><b>'+RU.combo+(mult>1?'<small>'+mult+'x</small>':'')+'</b><span>combo</span></div>'+third+
-    '<div><b id="rsec">'+clockText()+'</b><span>'+(RU.mode==='sprint'?'left':'seconds')+'</span></div></div>'+
+    '<div><b id="rsec">'+clockText()+'</b><span>'+(isTotal(RU.mode)?'left':'seconds')+'</span></div></div>'+
     '<div class="lvl"><span><b>'+LEVELS[lv]+'</b> level'+(top ? '' : ', '+(4-into)+' more to '+LEVELS[lv+1])+'</span><span class="lvbar"><i style="width:'+(top?100:25*into)+'%"></i></span></div>';
 }
 function rushSide(body){
   const p = RU.p;
   $('#rside').innerHTML = hud()+(p ? (RU.mode==='daily' ? '<p class="sub">Daily #'+dailyNo()+', puzzle '+((dailyToday()||{res:[]}).res.length+1)+' of 10, rated '+esc(p.rating)+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>' : p.mine ? '<p class="sub minetag">From your game vs '+esc(p.mine.opp)+', move '+esc(p.mine.label)+'</p><h3 style="margin-top:6px">You went wrong here. Find the better move.</h3>' : '<p class="sub">Puzzle '+(RU.k+1)+', rated '+esc(p.rating)+' · your rating '+prGet().r+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>') : '')+(body||'')+
     (RU.on ? '<div class="row2" style="margin-top:12px">'+
-      (p && !RU.busy && RU.mode!=='daily' ? '<button type="button" class="sbtn" id="rhint"'+(RU.hints&&!RU.hintUsed?'':' disabled')+'>Hint'+(RU.mode==='review'||RU.mode==='theme'?'':' ('+RU.hints+' left)')+'</button>'+(RU.mode==='survival'?'<button type="button" class="sbtn" id="rboost"'+(RU.boosts?'':' disabled')+'>+15 seconds ('+RU.boosts+')</button>':'') : '')+
+      (p && !RU.busy && RU.mode!=='daily' && RU.mode!=='blitz' ? '<button type="button" class="sbtn" id="rhint"'+(RU.hints&&!RU.hintUsed?'':' disabled')+'>Hint'+(RU.mode==='review'||RU.mode==='theme'?'':' ('+RU.hints+' left)')+'</button>'+(RU.mode==='survival'?'<button type="button" class="sbtn" id="rboost"'+(RU.boosts?'':' disabled')+'>+15 seconds ('+RU.boosts+')</button>':'') : '')+
       '<button type="button" class="sbtn" id="rquit">'+(RU.mode==='review'||RU.mode==='theme'?'Stop':RU.mode==='daily'?'Pause':'End run')+'</button></div>' : '');
   const q = $('#rquit'); if(q) q.onclick = () => rushOver('quit');
   const hb = $('#rhint'); if(hb) hb.onclick = useHint;
@@ -3784,24 +3824,25 @@ function rushNext(){
   RU.pb.set(p.fen, {flip: side==='b', side, extra: {hl: p.last ? [p.last.slice(0,2), p.last.slice(2,4)] : null, chk: checkSq(new Chess(p.fen))}});
   RU.t0 = performance.now();
   if(RU.mode==='survival'){ RU.limit = limitFor(RU.k); RU.deadline = RU.t0 + RU.limit*1000; RU.tick = RU.limit; }
-  else if(RU.mode==='sprint'){ RU.limit = 180; RU.deadline = RU.end; RU.tick = Math.ceil((RU.end - RU.t0)/1000); }
+  else if(isTotal(RU.mode)){ RU.limit = TOTAL[RU.mode]/1000; RU.deadline = RU.end; RU.tick = Math.ceil((RU.end - RU.t0)/1000); }
   else { RU.limit = 0; RU.deadline = 0; }
   rushSide(p.mine ? '<p>You have '+(p.mine.color==='w'?'White':'Black')+'. Any move that keeps your chances counts.</p>' : RU.mode==='theme' ? '<p class="lesson"><b>Look for a '+esc(themeName(RU.theme))+'.</b> In a '+esc(themeName(RU.theme))+', '+esc(tipOf(RU.theme)||'')+'</p>' : '<p>Find the best move.</p>');
   cancelAnimationFrame(RU.raf); RU.raf = 0;
   if(RU.mode==='daily'){ $('#rbar').style.width = '100%'; $('#rtimer').classList.remove('low'); RU.raf = requestAnimationFrame(dailyTick); }
   else if(RU.mode==='theme'){ $('#rbar').style.width = (10*RU.k)+'%'; $('#rtimer').classList.remove('low'); }
+  else if(RU.mode==='streak'){ $('#rbar').style.width = '100%'; $('#rtimer').classList.remove('low'); }
   else if(RU.mode!=='review') RU.raf = requestAnimationFrame(rushTick);
   else { $('#rbar').style.width = '100%'; $('#rtimer').classList.remove('low'); }
 }
 function rushTick(){
   if(!RU.on || !RU.p || !RU.raf) return;
   const now = performance.now(), left = Math.max(0, RU.deadline - now), sec = Math.ceil(left/1000);
-  const span = RU.mode==='sprint' ? 180000 : RU.limit*1000;
+  const span = isTotal(RU.mode) ? TOTAL[RU.mode] : RU.limit*1000;
   const bar = $('#rbar'); if(bar) bar.style.width = Math.min(100, 100*left/span).toFixed(2)+'%';
-  const t = $('#rtimer'); if(t) t.classList.toggle('low', left < (RU.mode==='sprint' ? 15000 : 5000));
+  const t = $('#rtimer'); if(t) t.classList.toggle('low', left < (RU.mode==='sprint' ? 15000 : RU.mode==='blitz' ? 10000 : 5000));
   const s = $('#rsec'); if(s) s.textContent = clockText();
   if(sec < RU.tick){ RU.tick = sec; if(sec <= 5 && sec > 0) Snd.play('tick'); }
-  if(left <= 0){ if(RU.mode==='sprint') rushOver('time'); else rushMiss('time'); return; }
+  if(left <= 0){ if(isTotal(RU.mode)) rushOver('time'); else rushMiss('time'); return; }
   RU.raf = requestAnimationFrame(rushTick);
 }
 function dailyTick(){ if(!RU.on || RU.mode!=='daily' || !RU.raf) return; const s = $('#rsec'); if(s) s.textContent = clockText(); RU.raf = requestAnimationFrame(dailyTick); }
@@ -3823,11 +3864,11 @@ function rushMove(uci){
   RU.fen = c.fen();
   if(!ok){
     RU.busy = true;
-    if(RU.mode!=='sprint') stopClock();
+    if(!isTotal(RU.mode)) stopClock();
     RU.pb.set(c.fen(), {side:null, extra:{hl:[mv.from, mv.to], bad:true, chk: checkSq(c)}, anim:{from:mv.from, to:mv.to}});
     sanSound(mv.san); Snd.play('blunder', .15); shake();
     setTimeout(() => { if(gen!==RU.gen) return; RU.fen = fen0; RU.pb.set(fen0, {side:null, extra:{arrows:[{uci:exp, good:true}]}}); }, 700);
-    setTimeout(() => { if(gen===RU.gen) rushMiss('wrong'); }, RU.mode==='review' || RU.mode==='daily' || RU.mode==='theme' ? 3000 : 2000);
+    setTimeout(() => { if(gen===RU.gen) rushMiss('wrong'); }, RU.mode==='review' || RU.mode==='daily' || RU.mode==='theme' || RU.mode==='streak' ? 3000 : RU.mode==='blitz' ? 1200 : 2000);
     if(RU.combo >= 3) fx('<b>Combo lost</b>', 'bad');
     rushSide('<p style="color:var(--loss)"><b>Not that one.</b> The green arrow shows the move that worked.</p>'+lessonHtml(p, false));
     return;
@@ -3877,7 +3918,7 @@ async function mineMove(p, c, mv, uci){
   rushSide('<p style="color:var(--loss)"><b>Not quite.</b> The better move was <b>'+esc(it.bestSan)+'</b> (green arrow). In the game you played '+esc(it.playedSan)+'.</p>');
   setTimeout(() => { if(gen===RU.gen) rushMiss('wrong'); }, 2400);
 }
-function addXp(n){ const P = ppGet(), L0 = plvl(P.xp); P.xp += n; ppSet(P); const L1 = plvl(P.xp); if(L1 > L0){ fx('<b>Player level '+L1+'</b>', 'level'); Snd.play('level', .45); } }
+function addXp(n){ const P = ppGet(), L0 = plvl(P.xp); P.xp += n; ppSet(P); const L1 = plvl(P.xp); if(L1 > L0){ const un = Object.keys(MODES).find(m => MODES[m].lvl===L1); fx('<b>Player level '+L1+'</b>'+(un ? '<span>New mode unlocked: '+esc(MODES[un].name)+'</span>' : ''), 'level'); Snd.play('level', .45); } }
 function countDay(){ const P = ppGet(), k = todayKey(); P.days[k] = (P.days[k]||0)+1; const ks = Object.keys(P.days); if(ks.length > 400) delete P.days[ks[0]]; ppSet(P); const st = streakOf(P.days); if(st >= 3) unlock('streak3'); if(st >= 7) unlock('streak7'); }
 function rushSolved(){
   stopClock();
@@ -3917,7 +3958,7 @@ function rushSolved(){
   if(!RU.hintUsed) RU.noHintRun++;
   RU.fastest = RU.fastest==null ? secs : Math.min(RU.fastest, secs);
   const mine = !!RU.p.mine, mult = multOf(RU.combo), base = mine ? 150 : Math.round((RU.p.rating||1000)/10);
-  const bonus = RU.mode==='survival' ? Math.round(leftS*5) : Math.max(0, Math.round((12 - secs)*10));
+  const bonus = RU.mode==='survival' ? Math.round(leftS*5) : RU.mode==='streak' ? 20*RU.score : Math.max(0, Math.round((12 - secs)*10));
   const pts = Math.round((base + bonus) * mult * (RU.hintUsed ? .5 : 1));
   const dr = mine ? null : rateUpdate(RU.p.rating, RU.hintUsed ? .5 : 1);
   if(mine) RU.mines = (RU.mines||0)+1;
@@ -3934,7 +3975,7 @@ function rushSolved(){
   unlockChecks(secs);
   rushSide('<p style="color:var(--win)"><b>Solved in '+secs.toFixed(1)+' seconds.</b> +'+pts+' points'+(mine ? '.' : ', rating '+(dr>=0?'+':'−')+Math.abs(dr)+'.')+'</p>'+(mine ? RU.mineNote||'' : lessonHtml(RU.p, true))+msgs.map(m => '<p>'+m+'</p>').join(''));
   const gen = RU.gen;
-  setTimeout(() => { if(gen===RU.gen && RU.on){ RU.k++; rushNext(); } }, mine ? 2200 : RU.mode==='sprint' ? 900 : lv > lvBefore ? 1500 : 1200);
+  setTimeout(() => { if(gen===RU.gen && RU.on){ RU.k++; rushNext(); } }, mine ? 2200 : isTotal(RU.mode) ? 800 : lv > lvBefore ? 1500 : 1200);
 }
 function unlockChecks(secs){
   if(RU.score >= 1) unlock('first');
@@ -3946,6 +3987,8 @@ function unlockChecks(secs){
   if(RU.pts >= 5000) unlock('pts5k');
   if(RU.noHintRun >= 10) unlock('nohint');
   if(RU.mode==='sprint' && RU.score >= 15) unlock('sprint15');
+  if(RU.mode==='streak' && RU.score >= 10) unlock('streak10');
+  if(RU.mode==='blitz' && RU.score >= 10) unlock('blitz10');
 }
 function rushMiss(why){
   stopClock();
@@ -3974,10 +4017,12 @@ function rushMiss(why){
   RU.combo = 0; RU.log.push({id:p.id, rating:p.rating, themes:p.themes, ok:false, p});
   if(!p.mine) rateUpdate(p.rating, 0);
   deckAdd(p);
-  if(RU.mode==='sprint'){
-    RU.end -= 10000; RU.deadline = RU.end;
-    fx('<b>−10 seconds</b>', 'bad');
-    if(!p.mine) rushSide('<p style="color:var(--loss)"><b>That cost 10 seconds.</b></p>');
+  if(RU.mode==='streak'){ setTimeout(() => { if(gen===RU.gen) rushOver('miss'); }, 400); return; }
+  if(isTotal(RU.mode)){
+    const pen = PENALTY[RU.mode];
+    RU.end -= pen; RU.deadline = RU.end;
+    fx('<b>−'+(pen/1000)+' seconds</b>', 'bad');
+    if(!p.mine) rushSide('<p style="color:var(--loss)"><b>That cost '+(pen/1000)+' seconds.</b></p>');
     setTimeout(() => { if(gen===RU.gen && RU.on){ if(RU.end <= performance.now()) rushOver('time'); else { RU.k++; rushNext(); RU.raf = requestAnimationFrame(rushTick); } } }, 500);
     return;
   }
@@ -4004,7 +4049,7 @@ function rushOver(why){
   store.set('ct:rush2', B); if(RU.mode==='survival' && RU.score > (+store.get('ct:rushbest')||0)) store.set('ct:rushbest', RU.score);
   RU.rec = rec;
   if(RU.mode==='survival') misEvent('survpts', RU.pts); else if(RU.mode==='sprint') misEvent('sprint', RU.score);
-  if(rec.pts && RU.pts > 0){ Snd.play('level'); confetti(); } else Snd.play('done');
+  if((m0 => m0==='streak' ? rec.solved && RU.score > 0 : rec.pts && RU.pts > 0)(RU.mode)){ Snd.play('level'); confetti(); } else Snd.play('done');
   rushIdle(why);
 }
 
