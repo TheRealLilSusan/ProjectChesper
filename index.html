@@ -473,6 +473,28 @@ details.bdet summary{cursor:pointer;font-weight:700;padding:8px 0}
 .final .big small{font-size:.45em;color:var(--soft)}
 .rsec{padding-top:24px}
 @media(max-width:800px){.plcard{gap:6px}.plcard>div{padding:10px}.plcard b{font-size:24px}.mgrid{grid-template-columns:minmax(0,1fr)}.plcard .qline{font-size:12px}}
+/* round 7 sweep 2: daily challenge, review deck, feel */
+.dcard{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--brass);border-radius:8px;padding:14px 16px;margin:0 0 12px}
+.dcard>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dcard b{font-stretch:125%;font-weight:900;font-size:30px;line-height:1.05}
+.dcard b small{font-size:.5em;color:var(--soft)}
+.dcard b.dt{font-size:20px}
+.dcard .sbtn{flex:none;border-radius:8px}
+.dcard.deck{border-left-color:var(--win)}
+.dgrid{display:flex;gap:4px;margin:4px 0 2px}
+.dgrid i{width:18px;height:18px;border-radius:4px;background:var(--line)}
+.dgrid i.y{background:var(--win)}.dgrid i.n{background:var(--loss)}
+.dgrid i.cur{background:transparent;box-shadow:inset 0 0 0 2px var(--brass)}
+.dgrid.big i{width:28px;height:28px;border-radius:6px}
+.dgrid.run{margin:-10px 0 16px}
+.sharebox{display:block;width:100%;min-height:110px;margin-top:8px;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.rbox.shake{animation:rshake .38s ease}
+@keyframes rshake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hud4 .hot b{animation:hotpulse 1.2s ease-in-out infinite}
+@keyframes hotpulse{50%{text-shadow:0 0 14px color-mix(in srgb,var(--brass) 70%,transparent)}}
+@media(prefers-reduced-motion:reduce){.hud4 .hot b{animation:none}}
+@media(max-width:800px){.dcard{flex-direction:column;align-items:stretch}.dcard b{font-size:24px}.dcard b.dt{font-size:17px}.dgrid i{width:15px;height:15px}.dgrid.big i{width:24px;height:24px}}
 
 </style>
 </head>
@@ -3288,7 +3310,8 @@ window.CT_RU = RU;
 const MODES = {
   survival: {name:'Survival', desc:'3 lives. Each puzzle has its own clock, and puzzles get harder and faster as you go. A 5-puzzle combo wins back a life.', rated:true},
   sprint: {name:'3-minute sprint', desc:'One 3-minute clock and no lives. A wrong move costs 10 seconds. Solve as many as you can.', rated:true},
-  review: {name:'Review', desc:'No clock. Try the puzzles you missed until they stick.', rated:false}
+  review: {name:'Review', desc:'No clock. Try the puzzles you missed until they stick.', rated:false},
+  daily: {name:'Daily challenge', desc:'The same 10 puzzles for everyone today. One try each.', rated:true}
 };
 const LEVELS = ['Pawn','Knight','Bishop','Rook','Queen','King','Grandmaster'];
 const ACH = [
@@ -3305,7 +3328,11 @@ const ACH = [
   ['streak7','Every day','Play puzzles 7 days in a row'],
   ['r1500','Sharp eye','Reach a puzzle rating of 1500'],
   ['r1800','Tactician','Reach a puzzle rating of 1800'],
-  ['fixit','Second chance','Solve a puzzle you missed before']
+  ['fixit','Second chance','Solve a puzzle you missed before'],
+  ['daily1','Daily player','Finish a daily challenge'],
+  ['daily10','Perfect day','Solve all 10 in a daily challenge'],
+  ['dstreak3','Regular','Finish the daily challenge 3 days in a row'],
+  ['master5','It stuck','Clear 5 puzzles from your review deck for good']
 ];
 function levelOf(n){ return Math.min(LEVELS.length-1, Math.floor(n/4)); }
 function multOf(c){ return c>=8 ? 3 : c>=5 ? 2 : c>=3 ? 1.5 : 1; }
@@ -3383,6 +3410,82 @@ function mineLine(){
 }
 function pauseClock(){ stopClock(); RU.pausedAt = performance.now(); }
 function resumeClock(){ if(!RU.pausedAt) return; const d = performance.now() - RU.pausedAt; RU.pausedAt = 0; RU.deadline += d; if(RU.end) RU.end += d; }
+/* review deck: missed puzzles come back after 1, 3, 7 and 16 days */
+const SRS_DAYS = [1, 3, 7, 16];
+let ROWMAP = null;
+function rowById(id){ if(!ROWMAP){ ROWMAP = {}; PZB.p.forEach(r => ROWMAP[r[0]] = r); } return ROWMAP[id]; }
+function deckGet(){ return store.get('ct:srs') || {cards:{}, cleared:0}; }
+function dayStart(t){ const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+function dueAt(days){ return dayStart(Date.now()) + days*864e5; }
+function deckAdd(p){
+  const D = deckGet(), id = p.id;
+  if(p.mine) D.cards[id] = {box:0, due:dueAt(1), mine:p.mine};
+  else if(rowById(id)) D.cards[id] = {box:0, due:dueAt(1)};
+  else return;
+  store.set('ct:srs', D);
+}
+function deckResult(id, ok){
+  const D = deckGet(), c = D.cards[id]; if(!c) return null;
+  if(ok){ c.box++; if(c.box >= SRS_DAYS.length){ delete D.cards[id]; D.cleared = (D.cleared||0)+1; store.set('ct:srs', D); if(D.cleared >= 5) unlock('master5'); return 'cleared'; } c.due = dueAt(SRS_DAYS[c.box]); }
+  else { c.box = 0; c.due = dueAt(1); }
+  store.set('ct:srs', D); return ok ? SRS_DAYS[c.box] : 1;
+}
+function deckDue(){
+  const D = deckGet(), now = Date.now();
+  return Object.keys(D.cards).filter(id => D.cards[id].due <= now).sort((a, b) => D.cards[a].due - D.cards[b].due).map(id => {
+    const c = D.cards[id];
+    if(c.mine) return {id, mine:c.mine, fen:c.mine.fen, last:c.mine.prev, sol:[c.mine.best], rating:null, themes:[]};
+    const r = rowById(id); return r ? fromRow(r) : null;
+  }).filter(Boolean);
+}
+/* daily challenge: the same 10 puzzles for everyone on a given date */
+const DAILY0 = new Date(2026, 11, 18).getTime();
+function dailyNo(){ return Math.round((dayStart(Date.now()) - DAILY0)/864e5) + 1; }
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function dailySet(n){
+  const R = rng(n*7919 + 13), A = PZB.p, out = [], ids = new Set();
+  for(let i = 0; i < 10; i++){
+    const target = 700 + i*150, c = A.filter(r => Math.abs(r[3]-target) <= 60 && !ids.has(r[0]));
+    const r = c[Math.floor(R()*c.length)]; ids.add(r[0]); out.push(fromRow(r));
+  }
+  return out;
+}
+function dailyGet(){ return store.get('ct:daily') || {}; }
+function dailyToday(){ return dailyGet()[dailyNo()] || null; }
+function dailyStreak(){ const D = dailyGet(); let n = dailyNo(), k = 0; if(!(D[n] && D[n].done)) n--; while(D[n] && D[n].done){ k++; n--; } return k; }
+function fmtT(sec){ sec = Math.round(sec); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); }
+function shareText(n, d){ return 'Chess today daily #'+n+': '+d.res.filter(Boolean).length+'/10\n'+d.res.map(x => x ? '🟩' : '🟥').join('')+'\n'+fmtT(d.secs)+'\n'+location.origin+location.pathname; }
+async function shareDaily(btn){
+  const n = dailyNo(), d = dailyToday(); if(!d) return;
+  const t = shareText(n, d);
+  try{
+    if(navigator.share && matchMedia('(pointer:coarse)').matches){ await navigator.share({text:t}); return; }
+    await navigator.clipboard.writeText(t); btn.textContent = 'Copied';
+  }catch(e){ const ta = document.createElement('textarea'); ta.value = t; ta.className = 'sharebox'; btn.after(ta); ta.select(); btn.textContent = 'Copy the text below'; }
+}
+function untilTomorrow(){ const ms = dayStart(Date.now()) + 864e5 - Date.now(), h = Math.floor(ms/36e5), m = Math.floor(ms%36e5/6e4); return (h ? h+'h ' : '')+m+'m'; }
+function dailyCard(){
+  const n = dailyNo(), d = dailyToday(), st = dailyStreak();
+  if(d && d.done){
+    const ok = d.res.filter(Boolean).length;
+    return '<div class="dcard done"><div><span class="qlbl">Daily challenge #'+n+'</span><b>'+ok+'<small>/10</small></b><span class="dgrid" aria-label="'+ok+' of 10 solved">'+d.res.map(x => '<i class="'+(x?'y':'n')+'"></i>').join('')+'</span><span class="qline">'+fmtT(d.secs)+(st ? ', '+st+'-day daily streak' : '')+'. Next one in '+untilTomorrow()+'.</span></div><button type="button" class="sbtn pri" id="rshare">Share result</button></div>';
+  }
+  const k = d ? d.res.length : 0;
+  return '<div class="dcard"><div><span class="qlbl">Daily challenge #'+n+'</span><b class="dt">'+(k ? 'Keep going: '+k+' of 10 done' : '10 puzzles, same for everyone')+'</b><span class="qline">Easy to hard, no clock, one try each. Your time and score make a result you can share.'+(st ? ' Daily streak: '+st+'.' : '')+'</span></div><button type="button" class="sbtn pri" id="rdaily">'+(k ? 'Continue' : 'Play today\'s')+'</button></div>';
+}
+function deckCard(){
+  const due = deckDue().length, D = deckGet(), total = Object.keys(D.cards).length;
+  if(!total) return '';
+  return '<div class="dcard deck"><div><span class="qlbl">Review deck</span><b class="dt">'+(due ? due+' puzzle'+(due===1?'':'s')+' due today' : 'Nothing due today')+'</b><span class="qline">Puzzles you missed come back after 1, 3, 7 and 16 days. Solve one each time and it leaves the deck for good. '+total+' in the deck'+(D.cleared ? ', '+D.cleared+' cleared' : '')+'.</span></div>'+(due ? '<button type="button" class="sbtn" id="rdeck">Review '+due+'</button>' : '')+'</div>';
+}
+function shake(){ const b = $('#rboard'); if(!b || reduced()) return; const box = b.parentElement; box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+function confetti(){
+  if(reduced()) return; const host = $('#rfx'); if(!host) return;
+  const cv = document.createElement('canvas'), w = host.clientWidth, h = host.clientHeight; cv.width = w; cv.height = h; cv.className = 'confetti'; host.appendChild(cv);
+  const g = cv.getContext('2d'), cols = ['#c8a24a','#2f7d5b','#b43c3c','#e9e4d4','#3a6fa8'], P = [];
+  for(let i = 0; i < 110; i++) P.push({x:w/2, y:h*.45, vx:(Math.random()-.5)*12, vy:-Math.random()*11-3, s:4+Math.random()*5, c:cols[i%cols.length], r:Math.random()*6, vr:(Math.random()-.5)*.4});
+  let f = 0; (function step(){ g.clearRect(0,0,w,h); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.vx *= .99; p.r += p.vr; g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); g.restore(); }); if(++f < 90) requestAnimationFrame(step); else cv.remove(); })();
+}
 function targetFor(){ return RU.mode==='sprint' ? RU.r0 - 350 + RU.score*35 : RU.r0 - 250 + RU.k*55; }
 
 function unlock(id){
@@ -3426,9 +3529,20 @@ function rushIdle(over){
   RU.pb.set(over && RU.fen ? RU.fen : 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', {flip: !!(over && RU.fen && RU.fen.split(' ')[1]==='b'), side:null, extra: over ? RU.pb.extra : {arrows:[{uci:'h5f7', good:true}]}});
   $('#rbar').style.width = '100%'; $('#rtimer').classList.remove('low');
   let h = '';
-  if(over && RU.mode==='review'){
+  if(over && RU.mode==='daily'){
+    const d = dailyToday() || {res:[], secs:0}, ok = d.res.filter(Boolean).length, R = prGet(), dr = R.r - RU.r0;
+    if(d.done){
+      h += '<p class="sub">Daily challenge #'+dailyNo()+'</p><div class="final"><span class="big">'+ok+'<small>/10</small></span><span class="lbl">solved in '+fmtT(d.secs)+', rating '+(dr>=0?'+':'−')+Math.abs(dr)+'</span></div>'+
+        '<span class="dgrid big" aria-label="'+ok+' of 10 solved">'+d.res.map(x => '<i class="'+(x?'y':'n')+'"></i>').join('')+'</span>'+
+        '<p>'+(ok===10 ? 'A perfect day.' : ok >= 7 ? 'Strong result. The ones you missed are in your review deck for tomorrow.' : 'The ones you missed are in your review deck, so you\'ll see them again tomorrow.')+' A new challenge starts in '+untilTomorrow()+'.</p>'+
+        '<div class="row2" style="margin-top:14px"><button type="button" class="sbtn pri" id="rshare">Share result</button><button type="button" class="sbtn" data-mode="survival">Play Survival</button></div>'+
+        '<details class="runlog"><summary>Today\'s puzzles</summary>'+dailySet(dailyNo()).map((p, i) => '<div>'+(d.res[i]?'<span class="ok" aria-label="Solved">✓</span>':'<span class="no" aria-label="Missed">✗</span>')+' Puzzle '+(i+1)+', rated '+p.rating+(p.themes.length ? ', '+esc(p.themes.slice(0,2).map(themeName).join(', ')) : '')+'. <a href="https://lichess.org/training/'+esc(encodeURIComponent(p.id))+'" target="_blank" rel="noopener">See it on Lichess</a></div>').join('')+'</details>';
+    } else {
+      h += '<p class="sub">Daily challenge #'+dailyNo()+', paused</p><div class="final"><span class="big">'+d.res.length+'<small>/10</small></span><span class="lbl">done so far</span></div><p>Your progress and time are saved. Pick it up any time today.</p><div class="row2" style="margin-top:14px"><button type="button" class="sbtn pri" id="rdaily">Continue</button><button type="button" class="sbtn" id="rback">Back to puzzles</button></div>';
+    }
+  } else if(over && RU.mode==='review'){
     const ok = RU.log.filter(x => x.ok).length;
-    h += '<p class="sub">Review</p><div class="final"><span class="big">'+ok+'<small>/'+RU.log.length+'</small></span><span class="lbl">solved on the second try</span></div>'+
+    h += '<p class="sub">Review</p><div class="final"><span class="big">'+ok+'<small>/'+RU.log.length+'</small></span><span class="lbl">'+(RU.deck ? 'solved from your review deck' : 'solved on the second try')+'</span></div>'+
       '<p>'+(ok===RU.log.length ? 'You fixed every one. Spotting a pattern you missed is how it starts to stick.' : 'The ones you missed again showed the right move. Seeing the idea a second time is still worth it.')+'</p>'+
       '<div class="row2" style="margin-top:14px"><button type="button" class="sbtn pri" id="rstart" data-mode="survival">Play Survival</button><button type="button" class="sbtn" data-mode="sprint">Play a sprint</button></div>';
   } else if(over){
@@ -3444,7 +3558,7 @@ function rushIdle(over){
   } else {
     h += profileHtml()+
       '<div class="modes mgrid">'+['survival','sprint'].map((m, i) => '<button type="button" class="mode'+(i===0?' mpri':'')+'" '+(i===0?'id="rstart" ':'')+'data-mode="'+m+'"><b>'+esc(MODES[m].name)+'</b><span>'+esc(MODES[m].desc)+'</span><em>'+(B[m].pts ? 'Best: '+B[m].pts.toLocaleString()+' points, '+B[m].solved+' solved' : 'No runs yet')+'</em></button>').join('')+'</div>'+
-      '<p class="rmine" id="rmine"></p>'+
+      '<p class="rmine" id="rmine"></p>'+dailyCard()+deckCard()+
       '<p class="sub">Puzzles are picked to match your puzzle rating, so they stay hard enough to teach you something. Solve one and your rating goes up; miss one and it goes down. Fast solves and combos score more points (1.5x at 3 in a row, 2x at 5, 3x at 8).</p>'+
       '<details class="bdet"><summary>Badges, '+got+' of '+ACH.length+'</summary>'+badgesHtml()+'</details>'+
       '<p class="sub" style="margin-top:12px">'+PZB.p.length.toLocaleString()+' puzzles from the Lichess puzzle database, which is free for anyone to use. Your rating and progress stay on this device.</p>';
@@ -3454,23 +3568,30 @@ function rushIdle(over){
   if(!over && state.user && !scan.on && Object.keys(bankGet().games).length < 20) scanRecent(20);
   $('#rside').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => rushStart(b.dataset.mode));
   const rv = $('#rreview'); if(rv) rv.onclick = () => rushStart('review', RU.log.filter(x => !x.ok && x.p).map(x => x.p));
+  const rd = $('#rdaily'); if(rd) rd.onclick = () => rushStart('daily');
+  const rk = $('#rdeck'); if(rk) rk.onclick = () => rushStart('review', deckDue(), true);
+  const rs = $('#rshare'); if(rs) rs.onclick = () => shareDaily(rs);
+  const rb = $('#rback'); if(rb) rb.onclick = () => rushIdle();
 }
-function rushStart(mode, queue){
+function rushStart(mode, queue, deck){
   mode = MODES[mode] ? mode : 'survival';
   if(mode==='review' && !(queue && queue.length)) mode = 'survival';
-  Object.assign(RU, {on:true, mode, k:0, lives:3, score:0, pts:0, combo:0, bestCombo:0, hints: mode==='review' ? 99 : 2, boosts: mode==='survival'?1:0, noHintRun:0, fastest:null, log:[], newAch:[], rec:null, busy:false, p:null, gen: RU.gen+1, used:new Set(), r0: prGet().r, queue: mode==='review' ? queue.slice() : null, xp0: ppGet().xp, mines:0, pausedAt:0});
+  if(mode==='daily'){ const d = dailyToday(); if(d && d.done){ rushIdle(); return; } queue = dailySet(dailyNo()).slice(d ? d.res.length : 0); }
+  Object.assign(RU, {on:true, mode, k:0, lives:3, score:0, pts:0, combo:0, bestCombo:0, hints: mode==='review' ? 99 : 2, boosts: mode==='survival'?1:0, noHintRun:0, fastest:null, log:[], newAch:[], rec:null, busy:false, p:null, gen: RU.gen+1, used:new Set(), r0: prGet().r, queue: queue ? queue.slice() : null, xp0: ppGet().xp, mines:0, pausedAt:0, deck: !!deck, dk0: mode==='daily' && dailyToday() ? dailyToday().res.length : 0, dsec0: mode==='daily' && dailyToday() ? dailyToday().secs : 0, tstart: performance.now()});
   RU.end = mode==='sprint' ? performance.now() + 180000 : 0;
   Snd.play('start');
-  fx('<b>'+esc(MODES[mode].name)+'</b><span>'+(mode==='review'?'Take your time':'Go!')+'</span>', 'banner');
+  fx('<b>'+esc(mode==='daily' ? 'Daily #'+dailyNo() : RU.deck ? 'Review deck' : MODES[mode].name)+'</b><span>'+(mode==='review'||mode==='daily'?'Take your time':'Go!')+'</span>', 'banner');
   rushNext();
   const bx = $('#rboard').getBoundingClientRect(); if(bx.top < 0 || bx.bottom > innerHeight) $('#rush').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth', block:'start'});
 }
 function clockText(){
   if(RU.mode==='review') return '–';
+  if(RU.mode==='daily') return fmtT(RU.dsec0 + (performance.now() - RU.tstart)/1000);
   if(RU.mode==='sprint'){ const s = Math.max(0, Math.ceil((RU.end - performance.now())/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
   return String(RU.limit||60);
 }
 function hud(){
+  if(RU.mode==='daily'){ const d = dailyToday(), res = d ? d.res : []; return '<div class="hud hud4"><div><b>'+(res.length+1 > 10 ? 10 : res.length+1)+'<small>/10</small></b><span>puzzle</span></div><div><b>'+res.filter(Boolean).length+'</b><span>solved</span></div><div><b id="rsec">'+clockText()+'</b><span>time</span></div><div><b>'+prGet().r+'</b><span>rating</span></div></div><span class="dgrid run">'+Array.from({length:10}, (_, i) => '<i class="'+(i < res.length ? (res[i]?'y':'n') : i===res.length ? 'cur' : '')+'"></i>').join('')+'</span>'; }
   if(RU.mode==='review') return '<div class="hud hud4"><div><b>'+(RU.k+1)+'<small>/'+(RU.k+RU.queue.length+(RU.p?1:0))+'</small></b><span>puzzle</span></div><div><b>'+RU.score+'</b><span>solved</span></div><div><b>–</b><span>no clock</span></div><div><b>'+prGet().r+'</b><span>rating</span></div></div>';
   const mult = multOf(RU.combo);
   const third = RU.mode==='sprint' ? '<div><b>'+RU.score+'</b><span>solved</span></div>' :
@@ -3483,10 +3604,10 @@ function hud(){
 }
 function rushSide(body){
   const p = RU.p;
-  $('#rside').innerHTML = hud()+(p ? (p.mine ? '<p class="sub minetag">From your game vs '+esc(p.mine.opp)+', move '+esc(p.mine.label)+'</p><h3 style="margin-top:6px">You went wrong here. Find the better move.</h3>' : '<p class="sub">Puzzle '+(RU.k+1)+', rated '+esc(p.rating)+' · your rating '+prGet().r+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>') : '')+(body||'')+
+  $('#rside').innerHTML = hud()+(p ? (RU.mode==='daily' ? '<p class="sub">Daily #'+dailyNo()+', puzzle '+((dailyToday()||{res:[]}).res.length+1)+' of 10, rated '+esc(p.rating)+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>' : p.mine ? '<p class="sub minetag">From your game vs '+esc(p.mine.opp)+', move '+esc(p.mine.label)+'</p><h3 style="margin-top:6px">You went wrong here. Find the better move.</h3>' : '<p class="sub">Puzzle '+(RU.k+1)+', rated '+esc(p.rating)+' · your rating '+prGet().r+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>') : '')+(body||'')+
     (RU.on ? '<div class="row2" style="margin-top:12px">'+
-      (p && !RU.busy ? '<button type="button" class="sbtn" id="rhint"'+(RU.hints&&!RU.hintUsed?'':' disabled')+'>Hint'+(RU.mode==='review'?'':' ('+RU.hints+' left)')+'</button>'+(RU.mode==='survival'?'<button type="button" class="sbtn" id="rboost"'+(RU.boosts?'':' disabled')+'>+15 seconds ('+RU.boosts+')</button>':'') : '')+
-      '<button type="button" class="sbtn" id="rquit">'+(RU.mode==='review'?'Stop':'End run')+'</button></div>' : '');
+      (p && !RU.busy && RU.mode!=='daily' ? '<button type="button" class="sbtn" id="rhint"'+(RU.hints&&!RU.hintUsed?'':' disabled')+'>Hint'+(RU.mode==='review'?'':' ('+RU.hints+' left)')+'</button>'+(RU.mode==='survival'?'<button type="button" class="sbtn" id="rboost"'+(RU.boosts?'':' disabled')+'>+15 seconds ('+RU.boosts+')</button>':'') : '')+
+      '<button type="button" class="sbtn" id="rquit">'+(RU.mode==='review'?'Stop':RU.mode==='daily'?'Pause':'End run')+'</button></div>' : '');
   const q = $('#rquit'); if(q) q.onclick = () => rushOver('quit');
   const hb = $('#rhint'); if(hb) hb.onclick = useHint;
   const bb = $('#rboost'); if(bb) bb.onclick = useBoost;
@@ -3507,7 +3628,7 @@ function useBoost(){
 function rushNext(){
   if(!RU.on) return;
   let p;
-  if(RU.mode==='review'){ p = RU.queue.shift(); if(!p){ rushOver('done'); return; } }
+  if(RU.mode==='review' || RU.mode==='daily'){ p = RU.queue.shift(); if(!p){ rushOver('done'); return; } }
   else p = (wantMine() && pickMine()) || pickPuzzle(targetFor());
   RU.p = p; RU.hintUsed = false; RU.step = 0; RU.fen = p.fen; RU.busy = false;
   const side = p.fen.split(' ')[1];
@@ -3518,7 +3639,8 @@ function rushNext(){
   else { RU.limit = 0; RU.deadline = 0; }
   rushSide(p.mine ? '<p>You have '+(p.mine.color==='w'?'White':'Black')+'. Any move that keeps your chances counts.</p>' : '<p>Find the best move.</p>');
   cancelAnimationFrame(RU.raf); RU.raf = 0;
-  if(RU.mode!=='review') RU.raf = requestAnimationFrame(rushTick);
+  if(RU.mode==='daily'){ $('#rbar').style.width = '100%'; $('#rtimer').classList.remove('low'); RU.raf = requestAnimationFrame(dailyTick); }
+  else if(RU.mode!=='review') RU.raf = requestAnimationFrame(rushTick);
   else { $('#rbar').style.width = '100%'; $('#rtimer').classList.remove('low'); }
 }
 function rushTick(){
@@ -3531,6 +3653,14 @@ function rushTick(){
   if(sec < RU.tick){ RU.tick = sec; if(sec <= 5 && sec > 0) Snd.play('tick'); }
   if(left <= 0){ if(RU.mode==='sprint') rushOver('time'); else rushMiss('time'); return; }
   RU.raf = requestAnimationFrame(rushTick);
+}
+function dailyTick(){ if(!RU.on || RU.mode!=='daily' || !RU.raf) return; const s = $('#rsec'); if(s) s.textContent = clockText(); RU.raf = requestAnimationFrame(dailyTick); }
+function dailySave(ok){
+  const D = dailyGet(), n = dailyNo(), d = D[n] || {res:[], secs:0};
+  d.res.push(ok ? 1 : 0); d.secs = RU.dsec0 + (performance.now() - RU.tstart)/1000; if(d.res.length >= 10) d.done = 1;
+  D[n] = d; const ks = Object.keys(D).map(Number).sort((a, b) => a - b); while(ks.length > 60) delete D[ks.shift()];
+  store.set('ct:daily', D);
+  if(d.done){ unlock('daily1'); if(d.res.every(Boolean)) unlock('daily10'); if(dailyStreak() >= 3) unlock('dstreak3'); }
 }
 function stopClock(){ cancelAnimationFrame(RU.raf); RU.raf = 0; }
 function rushMove(uci){
@@ -3545,9 +3675,9 @@ function rushMove(uci){
     RU.busy = true;
     if(RU.mode!=='sprint') stopClock();
     RU.pb.set(c.fen(), {side:null, extra:{hl:[mv.from, mv.to], bad:true, chk: checkSq(c)}, anim:{from:mv.from, to:mv.to}});
-    sanSound(mv.san); Snd.play('blunder', .15);
+    sanSound(mv.san); Snd.play('blunder', .15); shake();
     setTimeout(() => { if(gen!==RU.gen) return; RU.fen = fen0; RU.pb.set(fen0, {side:null, extra:{arrows:[{uci:exp, good:true}]}}); }, 700);
-    setTimeout(() => { if(gen===RU.gen) rushMiss('wrong'); }, RU.mode==='review' ? 2200 : 1500);
+    setTimeout(() => { if(gen===RU.gen) rushMiss('wrong'); }, RU.mode==='review' || RU.mode==='daily' ? 2200 : 1500);
     if(RU.combo >= 3) fx('<b>Combo lost</b>', 'bad');
     rushSide('<p style="color:var(--loss)"><b>Not that one.</b> The green arrow shows the move that worked.</p>');
     return;
@@ -3590,7 +3720,7 @@ async function mineMove(p, c, mv, uci){
     rushSolved(); return;
   }
   stopClock();
-  Snd.play('blunder', .15);
+  Snd.play('blunder', .15); shake();
   RU.pb.set(c.fen(), {side:null, extra:{hl:[mv.from, mv.to], bad:true, chk: checkSq(c)}});
   setTimeout(() => { if(gen!==RU.gen) return; RU.fen = it.fen; RU.pb.set(it.fen, {side:null, extra:{arrows:[{uci:it.best, good:true}]}}); }, 700);
   if(RU.combo >= 3) fx('<b>Combo lost</b>', 'bad');
@@ -3604,12 +3734,21 @@ function rushSolved(){
   RU.busy = true;
   const now = performance.now(), secs = (now - RU.t0)/1000, leftS = Math.max(0, (RU.deadline - now)/1000);
   const msgs = [];
+  if(RU.mode==='daily'){
+    const dr = rateUpdate(RU.p.rating, 1); dailySave(true);
+    RU.score++; RU.log.push({id:RU.p.id, rating:RU.p.rating, themes:RU.p.themes, ok:true, pts:0, p:RU.p});
+    addXp(15); countDay(); Snd.play('good', .12);
+    rushSide('<p style="color:var(--win)"><b>Solved.</b> Rating '+(dr>=0?'+':'−')+Math.abs(dr)+'.</p>');
+    const gen = RU.gen; setTimeout(() => { if(gen===RU.gen && RU.on){ RU.k++; rushNext(); } }, 900);
+    return;
+  }
   if(RU.mode==='review'){
     RU.score++; RU.log.push({id:RU.p.id, rating:RU.p.rating, themes:RU.p.themes, ok:true, pts:0, p:RU.p});
     if(!RU.hintUsed) unlock('fixit');
-    addXp(5); countDay();
+    const nx = RU.deck ? deckResult(RU.p.id, !RU.hintUsed) : null;
+    addXp(RU.deck ? 10 : 5); countDay();
     Snd.play('good', .12);
-    rushSide('<p style="color:var(--win)"><b>Got it this time.</b>'+(RU.p.themes.length ? ' The idea was a <b>'+esc(themeName(RU.p.themes[0]))+'</b>.' : '')+'</p>');
+    rushSide('<p style="color:var(--win)"><b>Got it this time.</b>'+(RU.p.themes.length ? ' The idea was a <b>'+esc(themeName(RU.p.themes[0]))+'</b>.' : '')+'</p>'+(nx==='cleared' ? '<p>That one is cleared from your deck for good.</p>' : nx ? '<p>It comes back in '+nx+' days to make sure it stuck.</p>' : ''));
     const gen = RU.gen; setTimeout(() => { if(gen===RU.gen && RU.on){ RU.k++; rushNext(); } }, 1100);
     return;
   }
@@ -3630,7 +3769,7 @@ function rushSolved(){
   if(RU.mode==='survival' && RU.combo % 5 === 0 && RU.lives < 3){ RU.lives++; msgs.push('Combo of '+RU.combo+': you won back a life.'); fx('<b>Extra life</b>', 'banner'); }
   if(RU.mode==='survival' && RU.combo === 8){ RU.boosts++; msgs.push('Combo of 8: you earned another +15 seconds.'); }
   const lv = levelOf(RU.score);
-  if(lv > lvBefore){ fx('<b>Level up</b><span>'+LEVELS[lv]+'</span>', 'level'); Snd.play('level', .45); msgs.push('You reached <b>'+LEVELS[lv]+'</b> level. Puzzles get harder from here.'); }
+  if(lv > lvBefore){ confetti(); fx('<b>Level up</b><span>'+LEVELS[lv]+'</span>', 'level'); Snd.play('level', .45); msgs.push('You reached <b>'+LEVELS[lv]+'</b> level. Puzzles get harder from here.'); }
   unlockChecks(secs);
   rushSide('<p style="color:var(--win)"><b>Solved in '+secs.toFixed(1)+' seconds.</b> +'+pts+' points'+(mine ? '.' : ', rating '+(dr>=0?'+':'−')+Math.abs(dr)+'.')+'</p>'+(mine ? RU.mineNote||'' : '')+msgs.map(m => '<p>'+m+'</p>').join(''));
   const gen = RU.gen;
@@ -3652,13 +3791,21 @@ function rushMiss(why){
   RU.busy = true;
   const p = RU.p; if(!p) return;
   const gen = RU.gen;
+  if(RU.mode==='daily'){
+    RU.log.push({id:p.id, rating:p.rating, themes:p.themes, ok:false, p});
+    rateUpdate(p.rating, 0); dailySave(false); deckAdd(p);
+    setTimeout(() => { if(gen===RU.gen && RU.on){ RU.k++; rushNext(); } }, 300);
+    return;
+  }
   if(RU.mode==='review'){
     RU.log.push({id:p.id, rating:p.rating, themes:p.themes, ok:false, p});
+    if(RU.deck) deckResult(p.id, false);
     setTimeout(() => { if(gen===RU.gen && RU.on){ RU.k++; rushNext(); } }, 300);
     return;
   }
   RU.combo = 0; RU.log.push({id:p.id, rating:p.rating, themes:p.themes, ok:false, p});
   if(!p.mine) rateUpdate(p.rating, 0);
+  deckAdd(p);
   if(RU.mode==='sprint'){
     RU.end -= 10000; RU.deadline = RU.end;
     fx('<b>−10 seconds</b>', 'bad');
@@ -3682,11 +3829,12 @@ function rushOver(why){
   stopClock(); RU.on = false; RU.gen++; RU.busy = false;
   if(why==='quit' && !RU.log.length){ rushIdle(); return; }
   if(RU.mode==='review'){ Snd.play('done'); rushIdle(why); return; }
+  if(RU.mode==='daily'){ const d = dailyToday(); if(d && d.done && d.res.every(Boolean)) confetti(); Snd.play(d && d.done ? 'level' : 'done'); rushIdle(d && d.done ? 'daily' : why==='quit' ? 'paused' : why); return; }
   const B = bestsGet(), b = B[RU.mode], rec = {pts: RU.pts > b.pts, solved: RU.score > b.solved, combo: RU.bestCombo > b.combo};
   if(rec.pts) b.pts = RU.pts; if(rec.solved) b.solved = RU.score; if(rec.combo) b.combo = RU.bestCombo;
   store.set('ct:rush2', B); if(RU.mode==='survival' && RU.score > (+store.get('ct:rushbest')||0)) store.set('ct:rushbest', RU.score);
   RU.rec = rec;
-  if(rec.pts && RU.pts > 0) Snd.play('level'); else Snd.play('done');
+  if(rec.pts && RU.pts > 0){ Snd.play('level'); confetti(); } else Snd.play('done');
   rushIdle(why);
 }
 
