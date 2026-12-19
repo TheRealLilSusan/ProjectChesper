@@ -527,6 +527,20 @@ details.bdet summary{cursor:pointer;font-weight:700;padding:8px 0}
 .rchart .rd{fill:var(--brass)}
 .rchart .tl{stroke:var(--line);stroke-dasharray:4 4}
 .rchart .tt{fill:var(--soft);font-size:12px}
+/* round 7 sweep 5: race your best, coach, lobby layout */
+.rleft{margin-top:22px}
+.rleft .tcard{background:var(--paper)}
+.sidecards{display:none}
+@media(max-width:800px){.rleft{display:none}.sidecards{display:block}}
+.rghost{font-size:14px;color:var(--soft);margin:-6px 0 12px;display:flex;align-items:center;gap:10px}
+.rghost.up{color:var(--win)}.rghost.down{color:var(--loss)}
+.gbar{position:relative;flex:none;width:90px;height:8px;border-radius:4px;background:var(--line)}
+.gbar i{display:block;height:100%;border-radius:4px;background:var(--brass)}
+.gbar b{position:absolute;top:-4px;width:3px;height:16px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.coach{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--win);border-radius:8px;padding:14px 16px}
+.coach h3{font-size:20px;margin-bottom:6px}
+.coach ul{margin:0 0 8px;padding-left:20px;display:grid;gap:4px}
+.coach .row2{margin-top:10px}
 
 </style>
 </head>
@@ -3373,7 +3387,9 @@ const ACH = [
   ['train10','Focused','Finish a 10-puzzle tactic training set'],
   ['streak10','Careful','Solve 10 in a row in Streak mode'],
   ['blitz10','Quick hands','Solve 10 in a 1-minute blitz'],
-  ['gold','Gold rank','Reach Gold rank (puzzle rating 1400)']
+  ['gold','Gold rank','Reach Gold rank (puzzle rating 1400)'],
+  ['ghost','Beat yourself','Pass your own best run while racing it'],
+  ['share','Show-off','Save a picture of a run']
 ];
 function levelOf(n){ return Math.min(LEVELS.length-1, Math.floor(n/4)); }
 function multOf(c){ return c>=8 ? 3 : c>=5 ? 2 : c>=3 ? 1.5 : 1; }
@@ -3610,16 +3626,16 @@ let BANKTH = null;
 function bankThemes(){ if(!BANKTH){ BANKTH = {}; PZB.p.forEach(r => r[4].forEach(i => { const t = PZB.themes[i]; BANKTH[t] = (BANKTH[t]||0)+1; })); } return BANKTH; }
 function trainable(){ const B = bankThemes(); return Object.keys(B).filter(t => B[t] >= 30 && TIPS[t]).sort((a, b) => themeName(a).localeCompare(themeName(b))); }
 function weakest(){
-  const T = thGet(); const c = trainable().filter(t => T[t] && T[t][1] >= 3).map(t => [t, T[t][0]/T[t][1]]).sort((a, b) => a[1]-b[1]);
+  const T = thGet(); const c = trainable().filter(t => T[t] && T[t][1] >= 3 && T[t][0]/T[t][1] < .85).map(t => [t, T[t][0]/T[t][1]]).sort((a, b) => a[1]-b[1]);
   return c.length ? c[0][0] : null;
 }
 function tacticsCard(){
   const T = thGet(), rows = Object.keys(T).filter(t => T[t][1] >= 2 && trainable().includes(t)).sort((a, b) => T[b][1]-T[a][1]).slice(0, 6);
   const w = weakest();
-  let h = '<div class="tcard"><div class="thead"><div><span class="qlbl">Your tactics</span><b class="dt">'+(w ? 'Weakest: '+esc(themeName(w))+' ('+Math.round(100*T[w][0]/T[w][1])+'%)' : 'Play a few runs to see your strengths')+'</b></div></div>';
+  let h = '<div class="tcard"><div class="thead"><div><span class="qlbl">Your tactics</span><b class="dt">'+(w ? 'Weakest: '+esc(themeName(w))+' ('+Math.round(100*T[w][0]/T[w][1])+'%)' : (rows.length ? 'No weak spots yet. Every tactic is above 85%' : 'Play a few runs to see your strengths'))+'</b></div></div>';
   if(rows.length) h += '<div class="trows">'+rows.map(t => { const a = T[t][0]/T[t][1]; return '<div class="trow"><span>'+esc(themeName(t))+'</span><span class="tbar"><i class="'+(a>=.7?'y':a<.5?'n':'')+'" style="width:'+Math.round(100*a)+'%"></i></span><span class="tn">'+Math.round(100*a)+'% of '+T[t][1]+'</span></div>'; }).join('')+'</div>';
   h += '<div class="row2 tpick">'+(w ? '<button type="button" class="sbtn pri" data-train="'+esc(w)+'">Train '+esc(themeName(w))+'</button>' : '')+
-    '<label class="tsel"><span class="sr">Pick a tactic</span><select id="rtsel"><option value="">Train a tactic…</option>'+trainable().map(t => '<option value="'+esc(t)+'">'+esc(themeName(t)[0].toUpperCase()+themeName(t).slice(1))+(T[t] ? ' ('+Math.round(100*T[t][0]/T[t][1])+'%)' : '')+'</option>').join('')+'</select></label></div></div>';
+    '<label class="tsel"><span class="sr">Pick a tactic</span><select class="rtsel"><option value="">Train a tactic…</option>'+trainable().map(t => '<option value="'+esc(t)+'">'+esc(themeName(t)[0].toUpperCase()+themeName(t).slice(1))+(T[t] ? ' ('+Math.round(100*T[t][0]/T[t][1])+'%)' : '')+'</option>').join('')+'</select></label></div></div>';
   return h;
 }
 /* daily missions */
@@ -3670,7 +3686,7 @@ function themeName(t){ return THEME_NAMES[t] || t.replace(/([A-Z])/g, ' $1').toL
 function renderRush(){
   const el = $('#rush');
   if(!RU.pb){
-    el.innerHTML = '<section class="rsec" style="margin-top:0"><div class="drill"><div><div class="boardbox rbox"><div class="board" id="rboard"></div><div class="fx" id="rfx" aria-live="polite"></div></div><div class="timer" id="rtimer"><i id="rbar"></i></div></div><div class="side" id="rside"></div></div></section>';
+    el.innerHTML = '<section class="rsec" style="margin-top:0"><div class="drill"><div><div class="boardbox rbox"><div class="board" id="rboard"></div><div class="fx" id="rfx" aria-live="polite"></div></div><div class="timer" id="rtimer"><i id="rbar"></i></div><div class="rleft" id="rleft"></div></div><div class="side" id="rside"></div></div></section>';
     RU.pb = PlayBoard($('#rboard')); RU.pb.onMove = rushMove;
     RU.pb.promo = (from, to) => { const exp = RU.p && RU.p.sol[RU.step]; return exp && exp.slice(0,4)===from+to && exp[4] ? exp[4] : 'q'; };
   }
@@ -3699,6 +3715,59 @@ function chartCard(){
   const first = pts[0][1], last = pts[pts.length-1][1], best = Math.max(...pts.map(x => x[1]));
   return '<div class="tcard chart"><div class="thead"><div><span class="qlbl">Puzzle rating, last '+pts.length+' puzzles</span><b class="dt">'+(last-first >= 0 ? '+' : '−')+Math.abs(last-first)+' since then, best '+best+'</b></div></div>'+
     '<svg viewBox="0 0 '+W+' '+Hh+'" class="rchart" role="img" aria-label="Puzzle rating went from '+first+' to '+last+'">'+lines+'<path d="'+d+'" class="rl"/><circle cx="'+X(pts.length-1).toFixed(1)+'" cy="'+Y(last).toFixed(1)+'" r="4" class="rd"/></svg></div>';
+}
+/* racing your best run */
+function ghostGet(m){ return (store.get('ct:ghost') || {})[m] || null; }
+function ghostSave(m, trace){ const G = store.get('ct:ghost') || {}; G[m] = trace.slice(0, 200); store.set('ct:ghost', G); }
+function ghostAt(tr, sec){ let v = 0; for(const x of tr){ if(x[0] <= sec) v = x[1]; else break; } return v; }
+function ghostLine(){
+  if(!['survival','sprint','blitz','streak'].includes(RU.mode)) return '';
+  const g = ghostGet(RU.mode); if(!g || !g.length) return '';
+  if(RU.mode==='streak'){ const best = g[g.length-1][1], left = best - RU.score; return '<p class="rghost">'+(left > 0 ? left+' more to tie your best streak of '+best+'.' : left===0 ? 'You\'ve tied your best streak. One more beats it.' : 'New best streak. Keep going.')+'</p>'; }
+  const sec = (performance.now() - RU.tstart)/1000, gp = ghostAt(g, sec), d = RU.pts - gp, best = g[g.length-1][1];
+  if(RU.pts > best && !RU.passed){ RU.passed = true; fx('<b>New best pace</b><span>You passed your best run</span>', 'banner'); unlock('ghost'); }
+  return '<p class="rghost'+(d>0?' up':d<0?' down':'')+'"><span class="gbar"><i style="width:'+Math.min(100, Math.round(100*RU.pts/Math.max(1,best)))+'%"></i><b style="left:'+Math.min(100, Math.round(100*gp/Math.max(1,best)))+'%"></b></span>'+(d>0 ? d.toLocaleString()+' points ahead of your best run' : d<0 ? (-d).toLocaleString()+' points behind your best run' : 'Level with your best run')+' at this point.</p>';
+}
+/* coach summary after a run */
+function coachHtml(){
+  const L = RU.log, n = L.length; if(!n) return '';
+  const ok = L.filter(x => x.ok), acc = ok.length/n, times = ok.filter(x => x.secs).map(x => x.secs), avg = times.length ? times.reduce((a, b) => a+b, 0)/times.length : null;
+  const miss = {}; L.filter(x => !x.ok && x.p && !x.p.mine).forEach(x => { const t = mainTheme(x.p); if(t) miss[t] = (miss[t]||0)+1; });
+  const mt = Object.keys(miss).sort((a, b) => miss[b]-miss[a]);
+  const mines = L.filter(x => x.p && x.p.mine), minesOk = mines.filter(x => x.ok).length;
+  const pts = [];
+  pts.push('<li><b>'+Math.round(acc*100)+'% accuracy</b>, '+ok.length+' of '+n+' solved'+(avg!=null ? ', '+avg.toFixed(1)+' seconds per solve on average' : '')+'.</li>');
+  if(mt.length) pts.push('<li>You missed '+mt.slice(0, 2).map(t => miss[t]+' '+esc(themeName(t))+' puzzle'+(miss[t]===1?'':'s')).join(' and ')+'.</li>');
+  if(mines.length) pts.push('<li>Your own mistakes: you fixed '+minesOk+' of '+mines.length+'.</li>');
+  let tip, btn = '';
+  if(mt.length && trainable().includes(mt[0])){ tip = 'Practice '+themeName(mt[0])+' next. A set of 10 at your level is the fastest way to start seeing it.'; btn = '<button type="button" class="sbtn" data-train="'+esc(mt[0])+'">Train '+esc(themeName(mt[0]))+'</button>'; }
+  else if(acc < .7 && RU.mode!=='streak'){ tip = 'You\'re moving fast but missing. Try Streak mode: no clock, so you can check the whole idea before you move.'; if(!(MODES.streak.lvl && plvl(ppGet().xp) < MODES.streak.lvl)) btn = '<button type="button" class="sbtn" data-mode="streak">Play Streak</button>'; }
+  else if(avg != null && avg > 20){ tip = 'Accurate but slow. A 3-minute sprint pushes you to spot patterns faster.'; btn = '<button type="button" class="sbtn" data-mode="sprint">Play a sprint</button>'; }
+  else tip = 'Solid run. Puzzles will keep getting harder as your rating climbs.';
+  return '<div class="coach"><h3>Coach</h3><ul>'+pts.join('')+'</ul><p><b>Next:</b> '+esc(tip)+'</p>'+(btn ? '<div class="row2">'+btn+'</div>' : '')+'</div>';
+}
+/* a picture of the run */
+async function runCard(btn){
+  const W = 1080, H = 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), R = prGet(), rk = rankOf(R.r), m = RU.mode;
+  try{ await document.fonts.ready; }catch(e){}
+  const F = (w, sz) => w+' '+sz+'px Archivo, system-ui, sans-serif';
+  g.fillStyle = '#1f2a27'; g.fillRect(0, 0, W, H);
+  for(let i = 0; i < 8; i++) for(let j = 0; j < 8; j++) if((i+j)%2){ g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(W-420+i*52, j*52, 52, 52); }
+  g.fillStyle = '#c8a24a'; g.fillRect(80, 120, 120, 10);
+  g.fillStyle = '#f1efe7'; g.font = F(900, 64); g.fillText('Chess today', 80, 100);
+  g.fillStyle = '#b9c2bd'; g.font = F(600, 40); g.fillText(MODES[m].name+', '+new Date().toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}), 80, 210);
+  g.fillStyle = '#f1efe7'; g.font = F(900, 240); const big = m==='streak' ? String(RU.score) : RU.pts.toLocaleString(); g.fillText(big, 72, 480);
+  g.fillStyle = '#c8a24a'; g.font = F(700, 48); g.fillText(m==='streak' ? 'in a row' : 'points', 84, 550);
+  const cells = [[String(RU.score), 'solved'], [String(RU.bestCombo), 'best combo'], [String(R.r), RANKS[rk][1]+' rating']];
+  cells.forEach((c, i) => { const x = 80 + i*320; g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(x, 640, 290, 190); g.fillStyle = '#f1efe7'; g.font = F(900, 96); g.fillText(c[0], x+28, 750); g.fillStyle = '#b9c2bd'; g.font = F(600, 34); g.fillText(c[1], x+28, 800); });
+  const rec = RU.rec || {}; if(rec.pts || (m==='streak' && rec.solved)){ g.fillStyle = '#c8a24a'; g.fillRect(80, 880, 300, 70); g.fillStyle = '#1f2a27'; g.font = F(800, 38); g.fillText('New best', 112, 928); }
+  g.fillStyle = '#7f8b86'; g.font = F(500, 30); g.fillText('Puzzles from the Lichess puzzle database', 80, 1020);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = 'chess-today-'+m+'-'+dkey(Date.now())+'.png';
+  unlock('share');
+  try{ const f = new File([blob], name, {type:'image/png'}); if(navigator.canShare && navigator.canShare({files:[f]}) && matchMedia('(pointer:coarse)').matches){ await navigator.share({files:[f]}); return; } }catch(e){}
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  if(btn) btn.textContent = 'Saved';
 }
 function rushIdle(over){
   const B = bestsGet(), A = achGet(), got = ACH.filter(a => A[a[0]]).length;
@@ -3734,27 +3803,30 @@ function rushIdle(over){
       '<div class="hud endhud"><div><b>'+RU.score+'</b><span>solved'+(rec.solved?' <i class="rec">best</i>':'')+'</span></div><div><b>'+RU.bestCombo+'</b><span>best combo'+(rec.combo?' <i class="rec">best</i>':'')+'</span></div><div><b class="'+(dr>0?'upc':dr<0?'downc':'')+'">'+(dr>0?'+':dr<0?'−':'±')+Math.abs(dr)+'</b><span>rating, now '+R.r+'</span></div></div>'+
       '<p>You reached <b>'+LEVELS[levelOf(RU.score)]+'</b> level and earned <b>'+(P.xp - RU.xp0)+' XP</b>'+(L1 > L0 ? ', which took you to player level '+L1 : '')+'.'+(RU.mines ? ' You fixed '+RU.mines+' of your own past mistake'+(RU.mines===1?'':'s')+'.' : '')+(m==='streak' ? ' Your best streak is '+b.solved+'.' : ' Your best '+esc(MODES[m].name.toLowerCase())+' score is '+b.pts.toLocaleString()+' points.')+'</p>';
     if(RU.newAch.length) h += '<h3 style="margin-top:16px">New badges</h3>'+'<div class="badges">'+RU.newAch.map(id => { const a = ACH.find(x => x[0]===id); return '<div class="bdg got new"><b>'+esc(a[1])+'</b><span>'+esc(a[2])+'</span></div>'; }).join('')+'</div>';
-    h += '<div class="row2" style="margin-top:14px">'+(missed.length ? '<button type="button" class="sbtn pri" id="rreview">Retry the '+missed.length+' you missed</button><button type="button" class="sbtn" id="rstart" data-mode="'+m+'">Play again</button>' : '<button type="button" class="sbtn pri" id="rstart" data-mode="'+m+'">Play again</button>')+'<button type="button" class="sbtn" data-mode="'+(m==='survival'?'sprint':'survival')+'">Try '+esc(MODES[m==='survival'?'sprint':'survival'].name)+'</button></div>';
+    h += '<div class="row2" style="margin-top:14px">'+(missed.length ? '<button type="button" class="sbtn pri" id="rreview">Retry the '+missed.length+' you missed</button><button type="button" class="sbtn" id="rstart" data-mode="'+m+'">Play again</button>' : '<button type="button" class="sbtn pri" id="rstart" data-mode="'+m+'">Play again</button>')+'<button type="button" class="sbtn" id="rpic">Save a picture</button></div>';
+    h += coachHtml();
     h += '<details class="runlog"><summary>Puzzles in this run</summary>'+RU.log.map((x, i) => '<div>'+(x.ok?'<span class="ok" aria-label="Solved">✓</span>':'<span class="no" aria-label="Missed">✗</span>')+' Puzzle '+(i+1)+(x.p && x.p.mine ? ', from your game vs '+esc(x.p.mine.opp) : ', rated '+esc(x.rating))+(x.themes&&x.themes.length ? ', '+esc(x.themes.slice(0,2).map(themeName).join(', ')) : '')+(x.ok?', +'+x.pts+' points':'')+'. '+(x.p && x.p.mine ? '<a href="'+esc(x.p.mine.url)+'" target="_blank" rel="noopener">Open the game</a>' : '<a href="https://lichess.org/training/'+esc(encodeURIComponent(x.id))+'" target="_blank" rel="noopener">See it on Lichess</a>')+'</div>').join('')+'</details>';
   } else {
     h += profileHtml()+
       '<div class="modes mgrid">'+['survival','sprint','streak','blitz'].map((m, i) => { const lk = MODES[m].lvl && plvl(ppGet().xp) < MODES[m].lvl; return '<button type="button" class="mode'+(i===0?' mpri':'')+(lk?' locked':'')+'" '+(i===0?'id="rstart" ':'')+(lk ? 'disabled ' : 'data-mode="'+m+'"')+'><b>'+esc(MODES[m].name)+'</b><span>'+esc(MODES[m].desc)+'</span><em>'+(lk ? 'Unlocks at player level '+MODES[m].lvl : m==='streak' ? (B[m].solved ? 'Best streak: '+B[m].solved : 'No runs yet') : B[m].pts ? 'Best: '+B[m].pts.toLocaleString()+' points, '+B[m].solved+' solved' : 'No runs yet')+'</em></button>'; }).join('')+'</div>'+
-      '<p class="rmine" id="rmine"></p>'+dailyCard()+missionsCard()+deckCard()+tacticsCard()+chartCard()+
+      '<p class="rmine" id="rmine"></p>'+dailyCard()+missionsCard()+deckCard()+'<div class="sidecards">'+tacticsCard()+chartCard()+'</div>'+
       '<p class="sub">Puzzles are picked to match your puzzle rating, so they stay hard enough to teach you something. Solve one and your rating goes up; miss one and it goes down. Fast solves and combos score more points (1.5x at 3 in a row, 2x at 5, 3x at 8).</p>'+
       '<details class="bdet"><summary>Badges, '+got+' of '+ACH.length+'</summary>'+badgesHtml()+'</details>'+
       '<p class="sub" style="margin-top:12px">'+PZB.p.length.toLocaleString()+' puzzles from the Lichess puzzle database, which is free for anyone to use. Your rating and progress stay on this device.</p>';
   }
   $('#rside').innerHTML = h;
+  $('#rleft').innerHTML = over ? '' : tacticsCard()+chartCard();
   mineLine();
   if(!over && state.user && !scan.on && Object.keys(bankGet().games).length < 20) scanRecent(20);
-  $('#rside').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => rushStart(b.dataset.mode));
+  $('#rush').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => rushStart(b.dataset.mode));
   const rv = $('#rreview'); if(rv) rv.onclick = () => rushStart('review', RU.log.filter(x => !x.ok && x.p).map(x => x.p));
   const rd = $('#rdaily'); if(rd) rd.onclick = () => rushStart('daily');
   const rk = $('#rdeck'); if(rk) rk.onclick = () => rushStart('review', deckDue(), true);
   const rs = $('#rshare'); if(rs) rs.onclick = () => shareDaily(rs);
   const rb = $('#rback'); if(rb) rb.onclick = () => rushIdle();
-  $('#rside').querySelectorAll('[data-train]').forEach(b => b.onclick = () => rushStart('theme', null, false, b.dataset.train));
-  const ts = $('#rtsel'); if(ts) ts.onchange = () => { if(ts.value) rushStart('theme', null, false, ts.value); };
+  const rp = $('#rpic'); if(rp) rp.onclick = () => runCard(rp).catch(() => {});
+  $('#rush').querySelectorAll('[data-train]').forEach(b => b.onclick = () => rushStart('theme', null, false, b.dataset.train));
+  $('#rush').querySelectorAll('.rtsel').forEach(ts => ts.onchange = () => { if(ts.value) rushStart('theme', null, false, ts.value); });
 }
 function rushStart(mode, queue, deck, theme){
   mode = MODES[mode] ? mode : 'survival';
@@ -3762,8 +3834,9 @@ function rushStart(mode, queue, deck, theme){
   if(mode==='review' && !(queue && queue.length)) mode = 'survival';
   if(mode==='theme' && !(theme && bankThemes()[theme])) mode = 'survival';
   if(mode==='daily'){ const d = dailyToday(); if(d && d.done){ rushIdle(); return; } queue = dailySet(dailyNo()).slice(d ? d.res.length : 0); }
-  Object.assign(RU, {on:true, mode, k:0, lives:3, score:0, pts:0, combo:0, bestCombo:0, hints: mode==='review' || mode==='theme' ? 99 : 2, boosts: mode==='survival'?1:0, noHintRun:0, fastest:null, log:[], newAch:[], rec:null, busy:false, p:null, gen: RU.gen+1, used:new Set(), r0: prGet().r, queue: queue ? queue.slice() : null, xp0: ppGet().xp, mines:0, pausedAt:0, deck: !!deck, dk0: mode==='daily' && dailyToday() ? dailyToday().res.length : 0, dsec0: mode==='daily' && dailyToday() ? dailyToday().secs : 0, tstart: performance.now(), theme: mode==='theme' ? theme : null});
+  Object.assign(RU, {on:true, mode, k:0, lives:3, score:0, pts:0, combo:0, bestCombo:0, hints: mode==='review' || mode==='theme' ? 99 : 2, boosts: mode==='survival'?1:0, noHintRun:0, fastest:null, log:[], newAch:[], rec:null, busy:false, p:null, gen: RU.gen+1, used:new Set(), r0: prGet().r, queue: queue ? queue.slice() : null, xp0: ppGet().xp, mines:0, pausedAt:0, deck: !!deck, dk0: mode==='daily' && dailyToday() ? dailyToday().res.length : 0, dsec0: mode==='daily' && dailyToday() ? dailyToday().secs : 0, tstart: performance.now(), theme: mode==='theme' ? theme : null, trace:[], passed:false});
   RU.end = isTotal(mode) ? performance.now() + TOTAL[mode] : 0;
+  $('#rleft').innerHTML = '';
   if(mode==='streak') RU.hints = 1;
   Snd.play('start');
   fx('<b>'+esc(mode==='daily' ? 'Daily #'+dailyNo() : RU.deck ? 'Review deck' : mode==='theme' ? themeName(theme)[0].toUpperCase()+themeName(theme).slice(1) : MODES[mode].name)+'</b><span>'+(mode==='review'||mode==='daily'||mode==='theme'?'Take your time':'Go!')+'</span>', 'banner');
@@ -3792,7 +3865,7 @@ function hud(){
 }
 function rushSide(body){
   const p = RU.p;
-  $('#rside').innerHTML = hud()+(p ? (RU.mode==='daily' ? '<p class="sub">Daily #'+dailyNo()+', puzzle '+((dailyToday()||{res:[]}).res.length+1)+' of 10, rated '+esc(p.rating)+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>' : p.mine ? '<p class="sub minetag">From your game vs '+esc(p.mine.opp)+', move '+esc(p.mine.label)+'</p><h3 style="margin-top:6px">You went wrong here. Find the better move.</h3>' : '<p class="sub">Puzzle '+(RU.k+1)+', rated '+esc(p.rating)+' · your rating '+prGet().r+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>') : '')+(body||'')+
+  $('#rside').innerHTML = hud()+ghostLine()+(p ? (RU.mode==='daily' ? '<p class="sub">Daily #'+dailyNo()+', puzzle '+((dailyToday()||{res:[]}).res.length+1)+' of 10, rated '+esc(p.rating)+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>' : p.mine ? '<p class="sub minetag">From your game vs '+esc(p.mine.opp)+', move '+esc(p.mine.label)+'</p><h3 style="margin-top:6px">You went wrong here. Find the better move.</h3>' : '<p class="sub">Puzzle '+(RU.k+1)+', rated '+esc(p.rating)+' · your rating '+prGet().r+'</p><h3 style="margin-top:6px">'+(p.fen.split(' ')[1]==='w'?'White':'Black')+' to move</h3>') : '')+(body||'')+
     (RU.on ? '<div class="row2" style="margin-top:12px">'+
       (p && !RU.busy && RU.mode!=='daily' && RU.mode!=='blitz' ? '<button type="button" class="sbtn" id="rhint"'+(RU.hints&&!RU.hintUsed?'':' disabled')+'>Hint'+(RU.mode==='review'||RU.mode==='theme'?'':' ('+RU.hints+' left)')+'</button>'+(RU.mode==='survival'?'<button type="button" class="sbtn" id="rboost"'+(RU.boosts?'':' disabled')+'>+15 seconds ('+RU.boosts+')</button>':'') : '')+
       '<button type="button" class="sbtn" id="rquit">'+(RU.mode==='review'||RU.mode==='theme'?'Stop':RU.mode==='daily'?'Pause':'End run')+'</button></div>' : '');
@@ -3963,6 +4036,7 @@ function rushSolved(){
   const dr = mine ? null : rateUpdate(RU.p.rating, RU.hintUsed ? .5 : 1);
   if(mine) RU.mines = (RU.mines||0)+1;
   RU.pts += pts; RU.log.push({id:RU.p.id, rating:RU.p.rating, themes:RU.p.themes, ok:true, pts, secs, p:RU.p});
+  RU.trace.push([+((performance.now() - RU.tstart)/1000).toFixed(1), RU.mode==='streak' ? RU.score : RU.pts]);
   addXp(Math.max(5, Math.round(pts/10))); countDay();
   fx('+'+pts+(mult>1?' <small>'+mult+'x</small>':''), 'pts');
   Snd.play('good', .12);
@@ -4048,6 +4122,7 @@ function rushOver(why){
   if(rec.pts) b.pts = RU.pts; if(rec.solved) b.solved = RU.score; if(rec.combo) b.combo = RU.bestCombo;
   store.set('ct:rush2', B); if(RU.mode==='survival' && RU.score > (+store.get('ct:rushbest')||0)) store.set('ct:rushbest', RU.score);
   RU.rec = rec;
+  if(RU.trace.length && (RU.mode==='streak' ? rec.solved : rec.pts)) ghostSave(RU.mode, RU.trace);
   if(RU.mode==='survival') misEvent('survpts', RU.pts); else if(RU.mode==='sprint') misEvent('sprint', RU.score);
   if((m0 => m0==='streak' ? rec.solved && RU.score > 0 : rec.pts && RU.pts > 0)(RU.mode)){ Snd.play('level'); confetti(); } else Snd.play('done');
   rushIdle(why);
