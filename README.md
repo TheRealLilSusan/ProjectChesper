@@ -1,13 +1,26 @@
-# Chess today
+# Chesper
 
-Type a chess.com username to see the games played today, how many were won, lost or drawn, and the moves where things went wrong. Stockfish runs in your browser to check every move, so nothing is sent anywhere except the public chess.com game lookup.
+A browser-based chess companion built around your public chess.com games, Lichess puzzles, and **Chesper** — an animated ghost coach with **340** voiced reaction clips in `voice/`.
 
-The whole site is one file, `index.html`. It bundles chess.js (BSD-2), Stockfish 10 asm.js (GPL-3) and the cburnett chess pieces by Colin M.L. Burnett (GPLv2+). Sound effects are generated in the browser, so there are no audio files.
+Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions on your device, and your settings, streaks, review deck, and cached evaluations stay in `localStorage` — nothing is sent anywhere except public chess.com game lookups.
 
-It also shows a rating chart for the last 30 days or 3 months, per time control, from the player's public chess.com games.
+## Features
 
-**Practice my mistakes** checks the player's recent games and turns their mistakes and blunders into practice positions, grouped by type (for example a piece left hanging or a missed tactic). The positions are kept only in the visitor's own browser.
+- **Puzzles (`#puzzles`)** — Daily 10-puzzle challenge (UTC-synced), Survival, Sprint, Blitz, Streak, Tactic Training by theme, spaced-repetition Review Deck, and daily missions. Puzzles come from the Lichess puzzle database (CC0).
+- **My day (`#today`)** — Enter a chess.com username to see games played on any day, win/loss/draw totals, move-by-move Stockfish evaluation, a flipping evaluation bar (Black's perspective when you played Black), worst mistakes, and a shareable summary card.
+- **Progress (`#progress`)** — Daily win goal and streak tracking, 30-day / 3-month rating charts per time control, percentile standing, and recent opening patterns.
+- **Analyze me (`#analyze`)** — Batch-analyze recent games directly in the browser to uncover recurring mistakes and blunders.
+- **Practice (`#practice`)** — Replay your own past mistakes as interactive training positions, grouped by mistake type and saved locally in your browser.
+- **Play Chesper (`#play`)** — Play a game against Chesper at multiple difficulty levels as White or Black, with instant move grading, hints, undo, post-game review, and draw detection (including stalemate, insufficient material, threefold repetition, and the 50-move rule).
 
-**Timed puzzles** loads puzzles from the Lichess puzzle database, which Lichess publishes under CC0. Each puzzle gets a little harder and the clock gets shorter.
+## Appearance & Audio
 
-The marble boards are drawn in the browser with SVG filters, so there are no image files. The pieces are the cburnett set (GPLv2+) with added lighting filters that give them a shaded 3D look; the "3D pieces" button switches back to the flat originals.
+- **Dark mode** — Follows your system color scheme (`light-dark()`) with the ghost theme palette.
+- **Board themes & piece sets** — Switch board themes (including SVG-filtered marble boards) and choose from **4 piece sets**: `3D studio`, `Staunty`, `Merida`, and `Classic`.
+- **Sound & Voice** — Move/feedback sound effects are synthesized in the browser with Web Audio, and Chesper's spoken reactions are loaded from **340 MP3 files** in `voice/`. Toggle SFX or Chesper's voice independently from the UI.
+
+## Repository Structure
+
+- `index.html` — Single-page app bundling the UI, custom logic, `chess.js` 0.10.3 (BSD-2-Clause), `Stockfish 10` asm.js (GPL-3), and embedded piece assets (including cburnett pieces by Colin M.L. Burnett, GPLv2+).
+- `voice/` — 340 MP3 voice clips for Chesper's contextual reactions.
+- `.nojekyll` — GitHub Pages configuration.
