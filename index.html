@@ -679,35 +679,31 @@ form input::placeholder{color:#9a91c9}
 .btn:hover:not(:disabled){background:#ffa6cd}
 .msg{color:#ffc2dc}
 .sq .c{font-family:Nunito,sans-serif}
-.cg{position:fixed;left:0;top:0;z-index:60;width:84px;pointer-events:none;will-change:transform}
+.cg{position:fixed;left:0;top:0;z-index:60;width:96px;pointer-events:none;will-change:transform}
 .cg[hidden]{display:none}
 .cg-hit{display:block;width:100%;padding:0;border:0;background:none;pointer-events:auto;border-radius:50%;transform:rotate(var(--tilt,0deg));transition:transform .4s ease-out}
 .cg.busy .cg-hit{pointer-events:none}
 .cg-hit:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .cg-body{transform-origin:50% 80%}
-.cg.flip .cg-body .cg-svg{transform:scaleX(-1)}
-.cg-svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 10px rgba(46,36,82,.18))}
-.cg-f{display:none}
-.cg-body[data-face=idle] .f-idle,.cg-body[data-face=happy] .f-happy,.cg-body[data-face=star] .f-star,.cg-body[data-face=sad] .f-sad,.cg-body[data-face=shock] .f-shock,.cg-body[data-face=love] .f-love,.cg-body[data-face=sleep] .f-sleep,.cg-body[data-face=think] .f-think{display:inline}
-.cg-arm{transform-box:fill-box;transform-origin:50% 20%}
-.cg-body[data-face=happy] .cg-arm-r,.cg-body[data-face=star] .cg-arm,.cg-body[data-face=love] .cg-arm-l{animation:cgwave .5s ease-in-out 3 alternate}
-.cg-shadow{width:56%;height:8px;margin:-2px auto 0;border-radius:50%;background:rgba(46,36,82,.16);transform:scaleX(var(--sh,1));opacity:calc(var(--sh,1) - .2)}
-.cg-bub{position:absolute;bottom:calc(100% + 2px);left:58%;min-width:max-content;max-width:210px;white-space:normal;background:var(--paper);color:var(--ink);font:700 14px/1.25 Nunito,system-ui,sans-serif;padding:7px 12px;border-radius:16px 16px 16px 4px;box-shadow:0 0 0 2px #2e2452,0 6px 14px rgba(46,36,82,.18);opacity:0;transform:translateY(6px) scale(.9);transform-origin:0 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.cg-svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 92%;filter:drop-shadow(0 8px 12px rgba(33,72,201,.22))}
+.cg-f{opacity:0;transition:opacity .22s ease;transform-box:fill-box;transform-origin:50% 50%}
+.cg-body[data-face=idle] .f-idle,.cg-body[data-face=happy] .f-happy,.cg-body[data-face=star] .f-star,.cg-body[data-face=sad] .f-sad,.cg-body[data-face=shock] .f-shock,.cg-body[data-face=love] .f-love,.cg-body[data-face=sleep] .f-sleep,.cg-body[data-face=think] .f-think{opacity:1}
+.cg-shadow{width:58%;height:9px;margin:0 auto;border-radius:50%;background:radial-gradient(closest-side,rgba(33,72,201,.32),rgba(33,72,201,0));transform:scaleX(var(--sh,1));opacity:calc(var(--sh,1) - .2)}
+.cg-bub{position:absolute;z-index:2;bottom:calc(100% + 2px);left:58%;min-width:max-content;max-width:210px;white-space:normal;background:var(--paper);color:var(--ink);font:700 14px/1.25 Nunito,system-ui,sans-serif;padding:7px 12px;border-radius:16px 16px 16px 4px;box-shadow:0 0 0 2px #2f6fe0,0 6px 14px rgba(46,36,82,.18);opacity:0;transform:translateY(6px) scale(.9);transform-origin:0 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
 .cg.flip .cg-bub{left:auto;right:58%;border-radius:16px 16px 4px 16px;transform-origin:100% 100%}
 .cg-bub.on{opacity:1;transform:none}
-.cg-body.a-hop{animation:cghop .5s cubic-bezier(.3,1.5,.5,1)}
-.cg-body.a-spin{animation:cgspin .8s cubic-bezier(.4,1.3,.5,1)}
-.cg-body.a-shake{animation:cgshake .45s ease-in-out}
-.cg-body.a-droop{animation:cgdroop 1.4s ease-in-out}
-.cg-body.a-wiggle{animation:cgwig .7s ease-in-out}
-@keyframes cghop{40%{transform:translateY(-18px) scale(1.04,.96)}70%{transform:translateY(0) scale(1.06,.92)}}
-@keyframes cgspin{50%{transform:translateY(-14px) rotate(180deg) scale(1.1)}to{transform:rotate(360deg)}}
-@keyframes cgshake{20%,60%{transform:translateX(-6px) rotate(-6deg)}40%,80%{transform:translateX(6px) rotate(6deg)}}
-@keyframes cgdroop{30%,70%{transform:translateY(10px) scale(1,.94)}}
-@keyframes cgwig{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
-@keyframes cgwave{to{transform:rotate(-28deg) translateY(-3px)}}
-@media (max-width:599px){.cg{width:60px}.cg-bub{font-size:13px;max-width:170px}}
-@media (prefers-reduced-motion:reduce){.cg-hit{transition:none}.cg-body[class*=a-],.cg-arm{animation:none!important}}
+.cg-body.a-hop{animation:cghop .7s cubic-bezier(.33,0,.25,1)}
+.cg-body.a-spin{animation:cgspin 1.1s cubic-bezier(.45,0,.2,1)}
+.cg-body.a-shake{animation:cgshake .7s cubic-bezier(.36,0,.3,1)}
+.cg-body.a-droop{animation:cgdroop 1.6s cubic-bezier(.45,0,.3,1)}
+.cg-body.a-wiggle{animation:cgwig 1s cubic-bezier(.45,0,.3,1)}
+@keyframes cghop{18%{transform:translateY(2px) scale(1.07,.92)}45%{transform:translateY(-20px) scale(.95,1.07)}75%{transform:translateY(1px) scale(1.04,.95)}}
+@keyframes cgspin{15%{transform:translateY(2px) scale(1.06,.93)}55%{transform:translateY(-16px) rotate(200deg) scale(1.06)}to{transform:rotate(360deg)}}
+@keyframes cgshake{20%{transform:translateX(-6px) rotate(-7deg)}45%{transform:translateX(5px) rotate(5deg)}70%{transform:translateX(-2px) rotate(-2deg)}}
+@keyframes cgdroop{35%,65%{transform:translateY(10px) scale(1.04,.93)}}
+@keyframes cgwig{25%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}85%{transform:rotate(-2deg)}}
+@media (max-width:599px){.cg{width:68px}.cg-bub{font-size:13px;max-width:170px}}
+@media (prefers-reduced-motion:reduce){.cg-hit{transition:none}.cg-body[class*=a-]{animation:none!important}.cg-f{transition:none}}
 @media (prefers-color-scheme:dark){.cg-bub{box-shadow:0 0 0 2px #b9adf6,0 6px 14px rgba(0,0,0,.4)}}
 
 </style>
@@ -4510,8 +4506,65 @@ function anBind(){
 
 
 /* ---------- Chesper, the floating chess ghost ---------- */
+/* Chesper v2 art: glossy see-through blue ghost. CG_SVG is the markup; cgShape(t, lean) returns the body outline for time t (seconds). */
+const CG_INK = '#0d1b4f';
+function cgShape(t, lean){
+  lean = Math.max(-1, Math.min(1, lean || 0));
+  const f = (n, d) => n.toFixed(d == null ? 1 : d);
+  const sw = Math.sin(t*1.7)*1.2;                    /* gentle side sway */
+  const L = 25 + sw*.4, R = 95 + sw*.4;
+  let d = 'M'+f(L)+' 62C'+f(L)+' 30 '+f(41)+' 14 60 14C79 14 '+f(R)+' 30 '+f(R)+' 62';
+  /* right side flares out and trails opposite to motion */
+  const rx = R + 9 + lean*8 + Math.sin(t*2.1)*1.5, lx = L - 9 + lean*8 + Math.sin(t*2.1+1.4)*1.5;
+  const hy = i => 116 + Math.sin(t*3.1 - i*1.25)*4.2;
+  d += 'C'+f(R+1)+' 84 '+f(R+4+lean*4)+' 100 '+f(rx)+' '+f(hy(0));
+  const n = 4, pts = [];
+  for(let i = 0; i <= n; i++){ const k = i/n; pts.push([rx + (lx - rx)*k, hy(i)]); }
+  for(let i = 0; i < n; i++){
+    const [x0, y0] = pts[i], [x1, y1] = pts[i+1], dep = 9 + Math.sin(t*2.6 + i*1.9)*2.2;
+    const c1x = x0 - 2, c2x = x1 + 2, cy = Math.max(y0, y1) - 0;
+    /* each scallop bulges down then tucks back up */
+    d += 'C'+f(c1x)+' '+f(y0+dep)+' '+f(c2x)+' '+f(y1+dep)+' '+f(x1)+' '+f(y1 - 5);
+  }
+  d += 'C'+f(L-4+lean*4)+' 100 '+f(L-1)+' 84 '+f(L)+' 62Z';
+  return d;
+}
+const CG_SVG = '<svg class="cg-svg" viewBox="0 -4 120 146" aria-hidden="true"><defs>'+
+  '<radialGradient id="cgG" cx=".36" cy=".26" r=".95"><stop offset="0" stop-color="#bfeaff"/><stop offset=".28" stop-color="#6cc4ff"/><stop offset=".62" stop-color="#2f86ee"/><stop offset="1" stop-color="#2148c9"/></radialGradient>'+
+  '<linearGradient id="cgHem" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#1b3fb8" stop-opacity="0"/><stop offset="1" stop-color="#1b3fb8" stop-opacity=".55"/></linearGradient>'+
+  '<radialGradient id="cgEye" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#2b3f8f"/><stop offset=".6" stop-color="'+CG_INK+'"/><stop offset="1" stop-color="#060d2c"/></radialGradient>'+
+  '<filter id="cgSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>'+
+  '<filter id="cgGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>'+
+  '<clipPath id="cgClip"><path class="cg-shape"/></clipPath>'+
+  '<pattern id="cgChk" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="7" height="7" fill="#fff"/><rect x="7" y="7" width="7" height="7" fill="#fff"/></pattern>'+
+  '</defs>'+
+  '<path class="cg-shape cg-aura" fill="#5fb6ff" opacity=".35" filter="url(#cgGlow)"/>'+
+  '<g class="cg-arm-b"><path d="M27 70C17 74 13 84 17 91C21 96 28 92 31 84Z" fill="#2d74e0" opacity=".9"/></g>'+
+  '<path class="cg-shape" fill="url(#cgG)" fill-opacity=".9"/>'+
+  '<g clip-path="url(#cgClip)">'+
+    '<rect x="0" y="84" width="130" height="60" fill="url(#cgChk)" opacity=".08"/>'+
+    '<rect x="0" y="0" width="130" height="150" fill="url(#cgHem)"/>'+
+    '<ellipse cx="96" cy="70" rx="16" ry="40" fill="#163aa8" opacity=".28" filter="url(#cgSoft)"/>'+
+    '<ellipse cx="40" cy="34" rx="17" ry="11" fill="#fff" opacity=".55" filter="url(#cgSoft)" transform="rotate(-28 40 34)"/>'+
+    '<ellipse cx="34" cy="50" rx="3.4" ry="7" fill="#fff" opacity=".5" filter="url(#cgSoft)" transform="rotate(-18 34 50)"/>'+
+  '</g>'+
+  '<path class="cg-shape" fill="none" stroke="#bfe6ff" stroke-opacity=".55" stroke-width="1.4"/>'+
+  '<g class="cg-arm"><path d="M90 72C101 74 108 82 106 90C104 96 96 96 91 89Z" fill="url(#cgG)"/><path d="M93 76C100 78 104 83 103 88" fill="none" stroke="#d9f1ff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/></g>'+
+  '<g class="cg-face">'+
+    '<g class="cg-f f-idle"><g class="cg-eyes"><ellipse cx="44.5" cy="52" rx="8" ry="12.8" fill="url(#cgEye)" transform="rotate(-10 44.5 52)"/><ellipse cx="72.5" cy="52" rx="8" ry="12.8" fill="url(#cgEye)" transform="rotate(8 72.5 52)"/><ellipse cx="42.6" cy="47" rx="2.2" ry="3.2" fill="#fff" opacity=".85"/><ellipse cx="69.6" cy="47" rx="2.2" ry="3.2" fill="#fff" opacity=".85"/></g><path d="M53 70Q59 75 65 70" fill="none" stroke="'+CG_INK+'" stroke-width="2.4" stroke-linecap="round"/></g>'+
+    '<g class="cg-f f-happy"><path d="M38 54Q45 43 52 54M65 54Q72 43 79 54" fill="none" stroke="'+CG_INK+'" stroke-width="3.6" stroke-linecap="round"/><path d="M51 67Q59 79 67 67Q59 71 51 67Z" fill="'+CG_INK+'"/></g>'+
+    '<g class="cg-f f-star"><path d="M45 42l3 6.6 7.2 1-5.2 5 1.2 7.2-6.2-3.4-6.4 3.4 1.3-7.2-5.2-5 7.2-1z" fill="#ffd35c" stroke="'+CG_INK+'" stroke-width="2" stroke-linejoin="round"/><path d="M72 42l3 6.6 7.2 1-5.2 5 1.2 7.2-6.2-3.4-6.4 3.4 1.3-7.2-5.2-5 7.2-1z" fill="#ffd35c" stroke="'+CG_INK+'" stroke-width="2" stroke-linejoin="round"/><path d="M50 67Q59 81 68 67Q59 71 50 67Z" fill="'+CG_INK+'"/></g>'+
+    '<g class="cg-f f-sad"><ellipse cx="45" cy="56" rx="6" ry="8.5" fill="url(#cgEye)"/><ellipse cx="72" cy="56" rx="6" ry="8.5" fill="url(#cgEye)"/><ellipse cx="43" cy="52" rx="1.8" ry="2.6" fill="#fff" opacity=".85"/><ellipse cx="70" cy="52" rx="1.8" ry="2.6" fill="#fff" opacity=".85"/><path d="M37 45L51 41M80 45L66 41" stroke="'+CG_INK+'" stroke-width="2.6" stroke-linecap="round"/><path d="M76 64Q79 70 76 72Q73 70 76 64Z" fill="#e6f6ff" opacity=".9"/><path d="M53 74Q59 69 65 74" fill="none" stroke="'+CG_INK+'" stroke-width="2.4" stroke-linecap="round"/></g>'+
+    '<g class="cg-f f-shock"><ellipse cx="45" cy="52" rx="9" ry="12.5" fill="url(#cgEye)"/><ellipse cx="72" cy="52" rx="9" ry="12.5" fill="url(#cgEye)"/><circle cx="45" cy="53" r="3" fill="#fff"/><circle cx="72" cy="53" r="3" fill="#fff"/><ellipse cx="59" cy="74" rx="4.5" ry="5.5" fill="'+CG_INK+'"/></g>'+
+    '<g class="cg-f f-love"><path d="M45 62c-8-5-11-9-9-13.5s7-3 9 0c2-3 7-4.5 9 0s-1 8.5-9 13.5z" fill="#ff5c9a"/><path d="M72 62c-8-5-11-9-9-13.5s7-3 9 0c2-3 7-4.5 9 0s-1 8.5-9 13.5z" fill="#ff5c9a"/><ellipse cx="41.5" cy="50" rx="1.8" ry="1.3" fill="#fff" opacity=".8"/><ellipse cx="68.5" cy="50" rx="1.8" ry="1.3" fill="#fff" opacity=".8"/><path d="M51 67Q59 78 67 67Q59 71 51 67Z" fill="'+CG_INK+'"/></g>'+
+    '<g class="cg-f f-sleep"><path d="M38 54Q45 60 52 54M65 54Q72 60 79 54" fill="none" stroke="'+CG_INK+'" stroke-width="3" stroke-linecap="round"/><ellipse cx="59" cy="70" rx="3" ry="2.4" fill="'+CG_INK+'"/></g>'+
+    '<g class="cg-f f-think"><ellipse cx="46" cy="49" rx="6.6" ry="10.5" fill="url(#cgEye)" transform="rotate(-6 46 49)"/><ellipse cx="44" cy="44" rx="2" ry="3" fill="#fff" opacity=".85"/><path d="M65 52Q72 48 79 52" fill="none" stroke="'+CG_INK+'" stroke-width="3" stroke-linecap="round"/><path d="M53 71Q58 69 65 71" fill="none" stroke="'+CG_INK+'" stroke-width="2.4" stroke-linecap="round"/></g>'+
+  '</g>'+
+  '<g class="cg-crown"><path transform="rotate(-14 60 12) translate(-30 -6) scale(1.5)" d="M53 15L55 8L58 12L60 5L62 12L65 8L67 15Z" fill="#ffd35c" stroke="'+CG_INK+'" stroke-width="1.4" stroke-linejoin="round"/></g>'+
+'</svg>';
+
 const Chesper = (() => {
-  const SVG = '<svg class="cg-svg" viewBox="0 0 120 132" aria-hidden="true"><defs><linearGradient id="cgBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#f4f1ff"/><stop offset="1" stop-color="#ddd5ff"/></linearGradient><clipPath id="cgClip"><path d="M22 70C22 41 39 28 60 28S98 41 98 70V106Q89 121 80 108Q70 121 60 108Q50 121 40 108Q31 121 22 106Z"/></clipPath></defs><g class="cg-arm cg-arm-l"><ellipse cx="21" cy="86" rx="7.5" ry="10" fill="url(#cgBody)" stroke="#2e2452" stroke-width="3"/></g><g class="cg-arm cg-arm-r"><ellipse cx="99" cy="86" rx="7.5" ry="10" fill="url(#cgBody)" stroke="#2e2452" stroke-width="3"/></g><g class="cg-knob"><path d="M51 31Q52 24 60 24Q68 24 69 31Z" fill="#8fe6cd" stroke="#2e2452" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="15" r="9" fill="#8fe6cd" stroke="#2e2452" stroke-width="3"/><circle cx="57" cy="12" r="2.6" fill="#fff"/></g><path d="M22 70C22 41 39 28 60 28S98 41 98 70V106Q89 121 80 108Q70 121 60 108Q50 121 40 108Q31 121 22 106Z" fill="url(#cgBody)"/><g clip-path="url(#cgClip)" fill="#b9adf6"><rect x="22" y="93" width="9" height="8"/><rect x="40" y="93" width="9" height="8"/><rect x="58" y="93" width="9" height="8"/><rect x="76" y="93" width="9" height="8"/><rect x="94" y="93" width="9" height="8"/><rect x="31" y="101" width="9" height="8"/><rect x="49" y="101" width="9" height="8"/><rect x="67" y="101" width="9" height="8"/><rect x="85" y="101" width="9" height="8"/></g><path d="M22 70C22 41 39 28 60 28S98 41 98 70V106Q89 121 80 108Q70 121 60 108Q50 121 40 108Q31 121 22 106Z" fill="none" stroke="#2e2452" stroke-width="3" stroke-linejoin="round"/><ellipse class="cg-cheek" cx="38" cy="73" rx="6.5" ry="4" fill="#ff9cc3"/><ellipse class="cg-cheek" cx="82" cy="73" rx="6.5" ry="4" fill="#ff9cc3"/><g class="cg-f f-idle"><ellipse cx="47" cy="62" rx="4.6" ry="6.4" fill="#2e2452"/><ellipse cx="73" cy="62" rx="4.6" ry="6.4" fill="#2e2452"/><circle cx="48.6" cy="59.4" r="1.8" fill="#fff"/><circle cx="74.6" cy="59.4" r="1.8" fill="#fff"/><path d="M55 72Q60 76 65 72" fill="none" stroke="#2e2452" stroke-width="2.6" stroke-linecap="round"/></g><g class="cg-f f-happy"><path d="M41 64Q47 56 53 64M67 64Q73 56 79 64" fill="none" stroke="#2e2452" stroke-width="3" stroke-linecap="round"/><path d="M53 71Q60 81 67 71Z" fill="#2e2452"/><path d="M56.5 75Q60 78 63.5 75" fill="none" stroke="#ff7aa8" stroke-width="2.4" stroke-linecap="round"/></g><g class="cg-f f-star"><path d="M47 54.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#ffc94d" stroke="#2e2452" stroke-width="1.8" stroke-linejoin="round"/><path d="M73 54.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#ffc94d" stroke="#2e2452" stroke-width="1.8" stroke-linejoin="round"/><path d="M52 71Q60 83 68 71Z" fill="#2e2452"/></g><g class="cg-f f-sad"><path d="M41 60L52 56M79 60L68 56" stroke="#2e2452" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="47" cy="65" rx="4" ry="4.8" fill="#2e2452"/><ellipse cx="73" cy="65" rx="4" ry="4.8" fill="#2e2452"/><path d="M75.5 70Q78 75 75.5 77Q73 75 75.5 70Z" fill="#7cc8ff" stroke="#2e2452" stroke-width="1.2"/><path d="M54 76Q60 71 66 76" fill="none" stroke="#2e2452" stroke-width="2.6" stroke-linecap="round"/></g><g class="cg-f f-shock"><circle cx="47" cy="61" r="7" fill="#fff" stroke="#2e2452" stroke-width="2.6"/><circle cx="73" cy="61" r="7" fill="#fff" stroke="#2e2452" stroke-width="2.6"/><circle cx="47" cy="62" r="2.6" fill="#2e2452"/><circle cx="73" cy="62" r="2.6" fill="#2e2452"/><ellipse cx="60" cy="76" rx="4" ry="5" fill="#2e2452"/></g><g class="cg-f f-love"><path d="M47 67c-6-4-8-7-6-10s5-2 6 0c1-2 4-3 6 0s0 6-6 10z" fill="#ff5c96" stroke="#2e2452" stroke-width="1.8" stroke-linejoin="round"/><path d="M73 67c-6-4-8-7-6-10s5-2 6 0c1-2 4-3 6 0s0 6-6 10z" fill="#ff5c96" stroke="#2e2452" stroke-width="1.8" stroke-linejoin="round"/><path d="M53 71Q60 80 67 71Z" fill="#2e2452"/></g><g class="cg-f f-sleep"><path d="M41 63Q47 67 53 63M67 63Q73 67 79 63" fill="none" stroke="#2e2452" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="60" cy="74" rx="3" ry="2.4" fill="#2e2452"/></g><g class="cg-f f-think"><ellipse cx="48" cy="59" rx="4.4" ry="6" fill="#2e2452"/><path d="M67 61Q73 58 79 61" fill="none" stroke="#2e2452" stroke-width="2.8" stroke-linecap="round"/><circle cx="49.6" cy="56.5" r="1.7" fill="#fff"/><path d="M55 74Q59 72 65 74" fill="none" stroke="#2e2452" stroke-width="2.6" stroke-linecap="round"/></g></svg>';
+  const SVG = CG_SVG;
   const L = {
     hello:["Boo! I'm Chesper.","Hi! Ready for puzzles?","Boo! Let's play."],
     start:["Let's go!","You've got this.","Eyes on the board!","Ooh, a run!"],
@@ -4535,9 +4588,9 @@ const Chesper = (() => {
     sleep:["Zzz…"]
   };
   const pick = a => a[Math.floor(Math.random()*a.length)];
-  const G = {el:null, body:null, bub:null, x:0, y:0, tx:0, ty:0, vx:0, last:0, next:0, until:0, act:0, face:'idle', off:false, sleeping:false, raf:0, timer:0};
+  const G = {el:null, body:null, bub:null, x:0, y:0, tx:0, ty:0, vx:0, vy:0, fl:1, arm:0, blinkAt:0, shapes:null, svg:null, armEl:null, eyes:null, last:0, next:0, until:0, act:0, face:'idle', off:false, sleeping:false, raf:0, timer:0};
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const size = () => innerWidth < 600 ? 60 : 84;
+  const size = () => innerWidth < 600 ? 68 : 96;
   function mount(){
     if(G.el) return;
     G.off = store.get('ct:chesper') === 'off';
@@ -4545,6 +4598,7 @@ const Chesper = (() => {
     el.innerHTML = '<div class="cg-bub" aria-hidden="true"></div><button type="button" class="cg-hit" aria-label="Chesper, the site\'s ghost. Click to say hi."><div class="cg-body" data-face="idle">'+SVG+'</div></button><div class="cg-shadow"></div>';
     document.body.appendChild(el);
     G.el = el; G.body = el.querySelector('.cg-body'); G.bub = el.querySelector('.cg-bub');
+    G.shapes = el.querySelectorAll('.cg-shape'); G.svg = el.querySelector('.cg-svg'); G.armEl = el.querySelector('.cg-arm'); G.eyes = el.querySelector('.f-idle .cg-eyes'); shape(0, 0);
     el.querySelector('.cg-hit').addEventListener('click', () => react('poke'));
     const s = size(); G.x = G.tx = innerWidth - s - 24; G.y = G.ty = innerHeight - s - 40;
     ['pointermove','keydown','scroll','touchstart'].forEach(e => addEventListener(e, wake, {passive:true}));
@@ -4575,26 +4629,43 @@ const Chesper = (() => {
     }
     G.tx = best.x; G.ty = best.y;
   }
+  function shape(ts, lean){ const d = cgShape(ts, lean); G.shapes.forEach(p => p.setAttribute('d', d)); }
   function loop(t){
     G.raf = requestAnimationFrame(loop);
-    const dt = Math.min(64, t - (G.last || t)); G.last = t;
-    const s = size();
-    if(reduce()){ G.x = innerWidth - s - 16; G.y = innerHeight - s - 30; G.vx = 0; }
+    const dt = Math.min(48, t - (G.last || t)) / 1000; G.last = t;
+    const s = size(), ts = t/1000, rm = reduce(), busy = typeof RU!=='undefined' && RU.on;
+    if(rm){ G.x = innerWidth - s - 16; G.y = innerHeight - s - 30; G.vx = G.vy = 0; }
     else {
       if(t > G.next){ target(); G.next = t + (G.sleeping ? 14000 : 5000 + Math.random()*4500); }
-      if(typeof RU!=='undefined' && RU.on && t % 800 < dt){ const R = avoid(), r0 = {left:G.x, right:G.x+s, top:G.y, bottom:G.y+s}; if(R.some(r => r0.left < r.right && r0.right > r.left && r0.top < r.bottom && r0.bottom > r.top)) G.next = 0; }
-      const k = 1 - Math.pow(G.sleeping ? .9985 : .9972, dt);
-      const nx = G.x + (G.tx - G.x) * k; G.vx = (nx - G.x) / Math.max(1, dt); G.x = nx;
-      G.y += (G.ty - G.y) * k;
+      if(busy && t % 800 < dt*1000){ const R = avoid(), r0 = {left:G.x, right:G.x+s, top:G.y, bottom:G.y+s}; if(R.some(r => r0.left < r.right && r0.right > r.left && r0.top < r.bottom && r0.bottom > r.top)) G.next = 0; }
+      /* critically damped spring: eases out of rest and into the target, never snaps */
+      const w = G.sleeping ? .55 : 1.15, ax = w*w*(G.tx - G.x) - 2*w*G.vx, ay = w*w*(G.ty - G.y) - 2*w*G.vy;
+      G.vx += ax*dt; G.vy += ay*dt;
+      const sp = Math.hypot(G.vx, G.vy), mx = G.sleeping ? 60 : 260; if(sp > mx){ G.vx *= mx/sp; G.vy *= mx/sp; }
+      G.x += G.vx*dt; G.y += G.vy*dt;
     }
-    const bob = reduce() ? 0 : Math.sin(t/(G.sleeping ? 1100 : 620)) * (G.sleeping ? 3 : 6);
-    const tilt = Math.max(-14, Math.min(14, -G.vx * 40));
+    const per = G.sleeping ? 1.9 : 1.15, ph = ts*2*Math.PI/per;
+    const bob = rm ? 0 : Math.sin(ph) * (G.sleeping ? 3 : 7);
+    const bv = rm ? 0 : Math.cos(ph);                         /* bob velocity drives squash and stretch */
+    const st = 1 + bv*.035 + Math.min(.06, Math.abs(G.vy)/4000);
+    const lean = Math.max(-1, Math.min(1, -G.vx/180));
+    const tilt = Math.max(-16, Math.min(16, G.vx/14));
+    const want = G.x > innerWidth/2 ? -1 : 1; G.fl += (want - G.fl) * Math.min(1, dt*5);   /* turns around smoothly */
+    if(!rm) shape(ts * (G.sleeping ? .5 : 1), lean * G.fl);
+    G.svg.style.transform = 'scale('+(G.fl/st).toFixed(3)+','+st.toFixed(3)+')';
     G.el.style.transform = 'translate3d('+G.x.toFixed(1)+'px,'+(G.y + bob).toFixed(1)+'px,0)';
     G.el.style.setProperty('--tilt', tilt.toFixed(1)+'deg');
-    G.el.style.setProperty('--sh', (1 - bob/14).toFixed(3));
-    G.el.classList.toggle('flip', G.x > innerWidth/2);
-    G.el.classList.toggle('busy', !!(typeof RU!=='undefined' && RU.on));
-    if(!G.sleeping && t - G.act > 45000 && !(typeof RU!=='undefined' && RU.on)){ G.sleeping = true; setFace('sleep'); say(pick(L.sleep), 0, 'sleep'); G.next = 0; }
+    G.el.style.setProperty('--sh', (1 - bob/16).toFixed(3));
+    G.el.classList.toggle('flip', G.fl < 0);
+    G.el.classList.toggle('busy', !!busy);
+    /* arm: lazy sway, a real wave when happy */
+    const happy = /happy|star|love/.test(G.face), ta = rm ? 0 : happy ? -38 + Math.sin(ts*12)*22 : Math.sin(ts*2.3)*9;
+    G.arm += (ta - G.arm) * Math.min(1, dt*8);
+    G.armEl.setAttribute('transform', 'rotate('+G.arm.toFixed(1)+' 92 80)');
+    /* blink */
+    if(!G.blinkAt) G.blinkAt = t + 2500;
+    if(G.eyes){ const b = t - G.blinkAt; const sy = b < 0 ? 1 : b < 70 ? 1 - b/70*.9 : b < 160 ? .1 + (b-70)/90*.9 : 1; if(b >= 160) G.blinkAt = t + 2200 + Math.random()*3800; G.eyes.setAttribute('transform', 'translate(0 52) scale(1 '+sy.toFixed(2)+') translate(0 -52)'); }
+    if(!G.sleeping && t - G.act > 45000 && !busy){ G.sleeping = true; setFace('sleep'); say(pick(L.sleep), 0, 'sleep'); G.next = 0; }
   }
   function wake(){ G.act = performance.now(); if(G.sleeping){ G.sleeping = false; setFace('idle'); hideBub(); } }
   function setFace(f){ G.face = f; if(G.body) G.body.dataset.face = f; }
