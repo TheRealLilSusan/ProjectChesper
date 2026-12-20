@@ -690,7 +690,7 @@ form input::placeholder{color:#9a91c9}
 .cg.hov .cg-svg{filter:drop-shadow(0 3px 8px rgba(30,80,170,.35)) brightness(1.05)}
 .cg-blush{opacity:0;transition:opacity .3s}.cg-body.blush .cg-blush,.cg.hov .cg-blush{opacity:.55}
 .cg-f{opacity:0;transition:opacity .22s ease;transform-box:fill-box;transform-origin:50% 50%}
-.cg-body[data-face=idle] .f-idle,.cg-body[data-face=happy] .f-happy,.cg-body[data-face=star] .f-star,.cg-body[data-face=sad] .f-sad,.cg-body[data-face=shock] .f-shock,.cg-body[data-face=love] .f-love,.cg-body[data-face=sleep] .f-sleep,.cg-body[data-face=think] .f-think{opacity:1}
+.cg-body[data-face=idle] .f-idle,.cg-body[data-face=happy] .f-happy,.cg-body[data-face=star] .f-star,.cg-body[data-face=sad] .f-sad,.cg-body[data-face=shock] .f-shock,.cg-body[data-face=love] .f-love,.cg-body[data-face=sleep] .f-sleep,.cg-body[data-face=think] .f-think,.cg-body[data-face=smug] .f-smug,.cg-body[data-face=laugh] .f-laugh,.cg-body[data-face=wink] .f-wink,.cg-body[data-face=determined] .f-determined{opacity:1}
 .cg-shadow{width:56%;height:9px;margin:-16px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(60,150,230,.35),rgba(60,150,230,0));transform:scaleX(var(--sh,1));opacity:calc(var(--sh,1) - .2)}
 .cg-bub{position:absolute;z-index:2;bottom:calc(100% + 2px);left:58%;min-width:max-content;max-width:210px;white-space:normal;background:var(--paper);color:var(--ink);font:700 14px/1.25 Nunito,system-ui,sans-serif;padding:7px 12px;border-radius:16px 16px 16px 4px;box-shadow:0 0 0 2px #7fd0f5,0 6px 14px rgba(46,36,82,.18);opacity:0;transform:translateY(6px) scale(.9);transform-origin:0 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
 .cg.flip .cg-bub{left:auto;right:58%;border-radius:16px 16px 4px 16px;transform-origin:100% 100%}
@@ -751,6 +751,25 @@ html[data-tab="vs"] .tabbar .day{visibility:hidden}
 .vsres.w{border-color:var(--win)}.vsres.l{border-color:var(--loss)}
 @media(max-width:800px){.vsg{grid-template-columns:minmax(0,1fr);gap:22px;padding:16px;border-radius:18px}.vsside h2{font-size:24px}}
 @media (prefers-reduced-motion:reduce){.vsfeed{animation:none}.vsbar .thinking::after{animation:none}}
+.vsrc{display:flex;gap:16px;align-items:center;margin:4px 0 14px;flex-wrap:wrap}
+.vsacc{display:flex;align-items:center;gap:10px}
+.vsacc b{font-family:"Baloo 2",Nunito,sans-serif;font-size:44px;line-height:1;color:var(--brass)}
+.vsacc b small{font-size:22px}
+.vsacc span{font-size:13px;color:var(--soft);line-height:1.3;font-weight:700}
+.vstally{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,auto);gap:4px 14px;font-size:13.5px;color:var(--soft)}
+.vstally b{display:inline-block;min-width:1.4em;color:var(--ink);font-size:15px}
+.vstally .g-good b{color:var(--win)}.vstally .g-in b{color:var(--in)}.vstally .g-mi b{color:var(--mi)}.vstally .g-bl b{color:var(--loss)}
+.vsgraph{margin:0 0 14px;position:relative}
+.vsgraph svg{width:100%;height:74px;display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.vsgraph .up{fill:var(--paper)}.vsgraph .dn{fill:var(--brassfill)}
+.vsgraph .area{fill:var(--brass);opacity:.16}.vsgraph .ln{fill:none;stroke:var(--brass);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.vsgraph figcaption span{position:absolute;left:10px;font-size:11.5px;font-weight:700;color:var(--soft)}.vsgraph figcaption span:first-child{top:5px}.vsgraph figcaption span:last-child{bottom:5px}
+.vsbtns{align-items:center}
+.vskeys{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:8px}
+.vskeys li{display:flex;flex-direction:column;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14.5px;line-height:1.4}
+.vskeys .k{font-weight:800;font-size:12.5px;color:var(--brass)}
+.vsnav{flex-wrap:wrap}
+.vsbtns + .vsbtns{margin-top:10px}
 
 </style>
 </head>
@@ -4439,7 +4458,7 @@ async function runAnalyze(){
       if(a){ done.push({g, a, o: Core.outcome(g, user)}); bankAddGame(g, a); }
       AN.k++; AN.part = 0; anProgress();
     }
-    AN.rep = {user, html: anReport(done)}; Chesper.react('found');
+    AN.top = null; AN.rep = {user, html: anReport(done)}; Chesper.react('found'); setTimeout(() => { const k = AN.top ? 'an'+AN.top[0].toUpperCase()+AN.top.slice(1) : 'anGood'; Chesper.react('line', {k, face: AN.top ? 'smug' : 'star', anim: AN.top ? 'wiggle' : 'hop', ms: 4200}); }, 3200);
   }catch(e){ if(e.message!=='stale') AN.err = e instanceof TypeError ? 'Could not reach chess.com just now. Try again in a minute.' : e.message; }
   AN.on = false;
   if(user===state.user && curTab==='an') renderAnalyze();
@@ -4522,6 +4541,7 @@ function anReport(G){
   if(S.open.bad >= 2) add('open', 'You get into trouble early', S.phase.opening[1], ['<b>'+S.open.bad+'</b> mistakes or blunders came in the first 10 moves.'].concat(exLines(S.open.ex, 2)), 'Pick one opening for White and one answer each to 1.e4 and 1.d4, and learn the first 6 to 8 moves. Develop knights and bishops, castle, and don\'t move the same piece twice early.', {go:'prog', label:'See your openings'});
   issues.sort((p, q) => q.cost - p.cost);
   const top = issues.slice(0, 4), rest = issues.slice(4);
+  AN.top = top.length && top[0].cost > 0 ? top[0].id : null;
   const phases = ['opening','middlegame','endgame'], phMax = Math.max(1, ...phases.map(p => S.phase[p][0]));
   const pcs = Object.keys(S.piece).sort((p, q) => S.piece[q]-S.piece[p]), pcMax = Math.max(1, ...pcs.map(p => S.piece[p]));
   const worstPh = phases.slice().sort((p, q) => S.phase[q][1]-S.phase[p][1])[0];
@@ -4556,7 +4576,9 @@ function anBind(){
 /* Chesper v4 art: a soft glowing, see-through sheet ghost. CG_SVG is the markup; cgShape(t, lean) gives the body outline and cgHem(t, lean) the hem edge for time t (seconds). */
 const CG_INK = '#18223f';
 const CG_TOP = 'M120 28C158 28 178 58 180 96C181 112 184 121 192 127C204 135 214 147 210 158C206 166 194 163 186 155';
+function cgTop(A){ if(!A) return CG_TOP; const f = n => n.toFixed(1), x = A.rx, y = A.ry; return 'M120 28C158 28 178 58 180 96C181 112 184 121 192 127C'+f(204+x*.6)+' '+f(135+y*.6)+' '+f(214+x)+' '+f(147+y)+' '+f(210+x)+' '+f(158+y)+'C'+f(206+x)+' '+f(166+y)+' '+f(194+x*.5)+' '+f(163+y*.5)+' 186 155'; }
 const CG_BACK = 'C36 196 49 176 54 155C46 163 34 166 30 158C26 147 36 135 48 127C56 121 59 112 60 96C62 58 82 28 120 28Z';
+function cgBack(A){ if(!A) return CG_BACK; const f = n => n.toFixed(1), x = A.lx, y = A.ly; return 'C36 196 49 176 54 155C'+f(46+x*.5)+' '+f(163+y*.5)+' '+f(34+x)+' '+f(166+y)+' '+f(30+x)+' '+f(158+y)+'C'+f(26+x)+' '+f(147+y)+' '+f(36+x*.6)+' '+f(135+y*.6)+' 48 127C56 121 59 112 60 96C62 58 82 28 120 28Z'; }
 function cgHemPts(t, lean){
   const f = n => n.toFixed(1), sway = Math.sin(t*1.1)*2.5 + lean*7;
   const xR = 222 + sway, xL = 22 + sway*.8, yR = 222 + Math.sin(t*1.3)*2, yL = 215 + Math.sin(t*1.3+2)*2;
@@ -4569,9 +4591,9 @@ function cgHemPts(t, lean){
   }
   return {d, xR, yR, xL, yL, sway};
 }
-function cgShape(t, lean){
+function cgShape(t, lean, A){
   const h = cgHemPts(t, lean || 0), f = n => n.toFixed(1);
-  return CG_TOP+'C'+f(192 + h.sway*.3)+' 178 '+f(210 + h.sway*.7)+' 200 '+f(h.xR)+' '+f(h.yR)+h.d+CG_BACK.replace(/^C36 196/, 'C'+f(36 + h.sway*.6)+' 196');
+  return cgTop(A)+'C'+f(192 + h.sway*.3)+' 178 '+f(210 + h.sway*.7)+' 200 '+f(h.xR)+' '+f(h.yR)+h.d+cgBack(A).replace(/^C36 196/, 'C'+f(36 + h.sway*.6)+' 196');
 }
 function cgHem(t, lean){ const h = cgHemPts(t, lean || 0); return 'M'+h.xR.toFixed(1)+' '+h.yR.toFixed(1)+h.d; }
 const CG_SVG = '<svg class="cg-svg" viewBox="0 0 244 268" aria-hidden="true"><defs>'+
@@ -4614,11 +4636,15 @@ const CG_SVG = '<svg class="cg-svg" viewBox="0 0 244 268" aria-hidden="true"><de
     '<g class="cg-f f-shock"><circle cx="101" cy="93" r="11" fill="'+CG_INK+'"/><circle cx="139" cy="93" r="11" fill="'+CG_INK+'"/><circle cx="97.6" cy="89" r="3.6" fill="#fff"/><circle cx="135.6" cy="89" r="3.6" fill="#fff"/><ellipse cx="120" cy="114" rx="4.6" ry="5.8" fill="'+CG_INK+'"/></g>'+
     '<g class="cg-f f-sleep"><path d="M92 95Q101 102 110 95M130 95Q139 102 148 95" fill="none" stroke="'+CG_INK+'" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="120" cy="112" rx="3.4" ry="2.6" fill="'+CG_INK+'"/></g>'+
     '<g class="cg-f f-think"><circle cx="102" cy="91" r="8.6" fill="'+CG_INK+'"/><circle cx="104.5" cy="87.4" r="3" fill="#fff"/><path d="M130 94Q139 90 148 94" fill="none" stroke="'+CG_INK+'" stroke-width="3.6" stroke-linecap="round"/><path d="M113 112Q119 110 128 113" fill="none" stroke="'+CG_INK+'" stroke-width="2.8" stroke-linecap="round"/></g>'+
+    '<g class="cg-f f-smug"><path d="M92 94A9 9 0 0 0 110 94Z" fill="'+CG_INK+'"/><path d="M130 94A9 9 0 0 0 148 94Z" fill="'+CG_INK+'"/><path d="M90 93L112 92M128 92L150 93" stroke="'+CG_INK+'" stroke-width="3.4" stroke-linecap="round"/><path d="M129 79Q139 72 150 78" fill="none" stroke="'+CG_INK+'" stroke-width="2.8" stroke-linecap="round"/><circle cx="104" cy="97" r="1.8" fill="#fff"/><circle cx="142" cy="97" r="1.8" fill="#fff"/><path d="M109 112Q121 117 133 106" fill="none" stroke="'+CG_INK+'" stroke-width="3" stroke-linecap="round"/></g>'+
+    '<g class="cg-f f-laugh"><path d="M93 88L107 94L93 100M147 88L133 94L147 100" fill="none" stroke="'+CG_INK+'" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M105 105Q120 132 135 105Q120 109 105 105Z" fill="'+CG_INK+'" stroke="'+CG_INK+'" stroke-width="1.6" stroke-linejoin="round"/><path d="M112 117Q120 123 128 117Q120 112 112 117Z" fill="#ff8fb0"/><path d="M86 100Q83 106 86 109Q89 106 86 100ZM154 100Q151 106 154 109Q157 106 154 100Z" fill="#bfeaff" stroke="#7cc6ec" stroke-width="1"/></g>'+
+    '<g class="cg-f f-wink"><circle cx="101" cy="94" r="9" fill="'+CG_INK+'"/><circle cx="98.2" cy="90.6" r="3.1" fill="#fff"/><path d="M130 96Q139 88 148 96" fill="none" stroke="'+CG_INK+'" stroke-width="3.8" stroke-linecap="round"/><path d="M110 108Q120 118 130 108" fill="none" stroke="'+CG_INK+'" stroke-width="3" stroke-linecap="round"/><path d="M121 113Q124 121 128 113" fill="#ff8fb0" stroke="'+CG_INK+'" stroke-width="1.4"/></g>'+
+    '<g class="cg-f f-determined"><circle cx="101" cy="95" r="8.6" fill="'+CG_INK+'"/><circle cx="139" cy="95" r="8.6" fill="'+CG_INK+'"/><circle cx="98.4" cy="92" r="2.8" fill="#fff"/><circle cx="136.4" cy="92" r="2.8" fill="#fff"/><path d="M89 80L111 86M151 80L129 86" stroke="'+CG_INK+'" stroke-width="3.4" stroke-linecap="round"/><path d="M111 111Q120 115 129 111" fill="none" stroke="'+CG_INK+'" stroke-width="3" stroke-linecap="round"/></g>'+
   '</g>'+
 '</svg>';
 
 const Chesper = (() => {
-  const L = {"hello": ["Boo! I'm Chesper.", "Hey! Ready for some puzzles?", "Boo. Let's play."], "start": ["Let's go.", "You've got this.", "Eyes on the board.", "Ooh, a run. Nice."], "solve": ["Nice.", "Got it.", "Clean move.", "Yes.", "Ooh, good one."], "fast": ["Wow, so fast.", "Whoa, quick.", "Lightning."], "mine": ["You fixed your own mistake.", "That old mistake? Gone.", "See? You learned it."], "combo3": ["Three in a row."], "combo5": ["Five in a row. You're on fire."], "combo8": ["Eight in a row. Unreal."], "level": ["Level up.", "Harder ones now. You're ready."], "miss": ["Close one.", "Shake it off.", "Next one's yours.", "Almost."], "lost": ["Combo's gone. Start a new one."], "time": ["Out of time.", "Too slow, but you'll get it."], "record": ["New best. I'm proud of you.", "A new record. Let's go."], "over": ["Good run. Again?", "Nice try. One more?", "That was fun. Another round?"], "daily": ["Daily done.", "See you tomorrow for the next one."], "win": ["Nice wins today.", "You've been winning today. Love it."], "rough": ["Rough day. Puzzles help.", "Losses teach the most. Let's review."], "none": ["No games yet. Puzzles?"], "think": ["Hmm, let me take a look.", "Reading your games."], "found": ["Here's what I found.", "I spotted a few things."], "poke": ["Hey, what's up?", "Boo! Did I scare you?", "Ha, that tickles.", "I'm a pawn at heart."], "sleep": ["Zzz."], "drag": ["Whoa, where are we going?", "Whoa, here we go."], "drop": ["Thanks for the ride.", "Okay, I'll hang out here."], "pet": ["Hehe, that tickles.", "Aww, thanks. That's nice."], "hover": ["Oh, hey there.", "Hi there."], "chat": ["Check every check before you move.", "Look for forks. Knights love them.", "Hanging pieces lose the most games.", "Slow down on the easy ones.", "Have you tried today's daily challenge?", "Your mistakes run is waiting for you."], "vstart": ["Let's play. Good luck.", "Alright, your move when you're ready."], "vbest": ["Great move.", "That's the best move.", "Strong move."], "vgood": ["Good move.", "Solid.", "Nice and safe."], "vinacc": ["Hmm, there was something a bit better.", "Not bad, but you had better."], "vmistake": ["That's a mistake. Careful.", "Hmm, that gives me a chance."], "vblunder": ["Uh oh. That was a blunder.", "That one drops something. Look again."], "vcheck": ["That's check.", "Check. Watch your king."], "vtake": ["I'll take that.", "Thanks, I'll grab that one."], "vwin": ["You beat me. Well played.", "Checkmate. You got me."], "vlose": ["Checkmate. Good game.", "Got you this time. Rematch?"], "vdraw": ["A draw. Good game."], "vhint": ["Try looking here."]};
+  const L = {"hello": ["Boo! I'm Chesper.", "Hey! Ready for some puzzles?", "Boo. Let's play."], "start": ["Let's go.", "You've got this.", "Eyes on the board.", "Ooh, a run. Nice."], "solve": ["Nice.", "Got it.", "Clean move.", "Yes.", "Ooh, good one.", "Look at you go.", "Too easy for you.", "Okay, show off.", "You make it look easy."], "fast": ["Wow, so fast.", "Whoa, quick.", "Lightning.", "Did you even think? Wow.", "Speedrun mode."], "mine": ["You fixed your own mistake.", "That old mistake? Gone.", "See? You learned it."], "combo3": ["Three in a row."], "combo5": ["Five in a row. You're on fire."], "combo8": ["Eight in a row. Unreal."], "level": ["Level up.", "Harder ones now. You're ready."], "miss": ["Close one.", "Shake it off.", "Next one's yours.", "Almost.", "Even my ghost hands saw that one.", "That move was spooky. Not in a good way.", "Bold choice. Wrong, but bold.", "I'm not mad. Just a little haunted.", "The pieces are judging you. I'm not. Okay, a little."], "lost": ["Combo's gone. Start a new one.", "And the combo goes poof."], "time": ["Out of time.", "Too slow, but you'll get it.", "The clock says no.", "Were you taking a nap?"], "record": ["New best. I'm proud of you.", "A new record. Let's go.", "Okay, I'm actually impressed."], "over": ["Good run. Again?", "Nice try. One more?", "That was fun. Another round?", "Not bad. Not great. But not bad.", "Run it back?"], "daily": ["Daily done.", "See you tomorrow for the next one."], "win": ["Nice wins today.", "You've been winning today. Love it."], "rough": ["Rough day. Puzzles help.", "Losses teach the most. Let's review."], "none": ["No games yet. Puzzles?"], "think": ["Hmm, let me take a look.", "Reading your games."], "found": ["Here's what I found.", "I spotted a few things."], "poke": ["Hey, what's up?", "Boo! Did I scare you?", "Ha, that tickles.", "I'm a pawn at heart.", "Personal space, please.", "Do that again and I'm taking your queen."], "sleep": ["Zzz."], "drag": ["Whoa, where are we going?", "Whoa, here we go.", "Put me down. I'm scared of heights."], "drop": ["Thanks for the ride.", "Okay, I'll hang out here."], "pet": ["Hehe, that tickles.", "Aww, thanks. That's nice.", "Okay, I like you."], "hover": ["Oh, hey there.", "Hi there."], "chat": ["Check every check before you move.", "Look for forks. Knights love them.", "Hanging pieces lose the most games.", "Slow down on the easy ones.", "Have you tried today's daily challenge?", "Your mistakes run is waiting for you.", "I'm a ghost. I don't have hands, and I still move pieces.", "Castle early. Your king will thank you.", "Don't move the same piece twice in the opening.", "If you see a good move, look for a better one.", "Fun fact. I've never lost to a pawn. Okay, once."], "vstart": ["Let's play. Good luck.", "Alright, your move when you're ready."], "vbest": ["Great move.", "That's the best move.", "Strong move.", "Big brain move.", "Okay, that was clean.", "Engine-level stuff. Who are you?"], "vgood": ["Good move.", "Solid.", "Nice and safe.", "Smart.", "I see you."], "vinacc": ["Hmm, there was something a bit better.", "Not bad, but you had better.", "Eh. It works, I guess.", "That's a move. Not the best one, but a move."], "vmistake": ["That's a mistake. Careful.", "Hmm, that gives me a chance.", "You sure about that?", "My pieces are smiling right now.", "I'm writing that one down for later."], "vblunder": ["Uh oh. That was a blunder.", "That one drops something. Look again.", "Wow. Thanks for the gift.", "Did your mouse slip? Please say your mouse slipped.", "I'll take that. And I'm not giving it back.", "That piece deserved better."], "vcheck": ["That's check.", "Check. Watch your king.", "Your king looks nervous."], "vtake": ["I'll take that.", "Thanks, I'll grab that one.", "That's mine now.", "Yoink."], "vwin": ["You beat me. Well played.", "Checkmate. You got me."], "vlose": ["Checkmate. Good game.", "Got you this time. Rematch?"], "vdraw": ["A draw. Good game."], "vhint": ["Try looking here."], "vhisbad": ["Oops. I meant to do that.", "Pretend you didn't see that.", "Okay, that one was my bad."], "vwinning": ["Okay, you're crushing me. Be nice.", "Why are you so good right now?"], "vlosing": ["This is getting scary for you.", "You might want to think a little harder."], "vcastle": ["Castling. Smart, your king says thanks."], "rcIntro": ["Here's how that game went."], "rcWinGreat": ["That was a really clean game. I'm a little scared of you."], "rcWinMessy": ["You won, but wow, that was a wild ride."], "rcLoseClose": ["That was close. You almost had me."], "rcLoseRough": ["I won, but your real enemy was your blunders."], "rcDraw": ["A draw. We're both too stubborn."], "tabRush": ["Puzzle time. Let's wake up those brain cells.", "Ready for some puzzles? I picked the hard ones. Kidding."], "tabDay": ["Let's see how today went.", "Okay, show me your games."], "tabProg": ["Ooh, your stats. Let's take a look.", "Progress check. No hiding."], "tabAn": ["Want me to roast your games? I mean, analyze them.", "Let's find out what's really going on."], "tabPx": ["Time to fix those old mistakes.", "Your old mistakes missed you."], "tabVs": ["Ready to lose to a ghost?", "Think you can beat me?"], "dayWinBig": ["You're on a heater today.", "Okay, winning machine. Calm down."], "dayLoseBig": ["Today's been rough. Like, really rough.", "Maybe take a break and do some puzzles?"], "dayEven": ["Even day. Perfectly balanced."], "dayMany": ["That's a lot of games. Do you ever sleep?"], "dayNone": ["No games today? Scared?"], "dayBlunders": ["I counted your blunders today. I ran out of fingers.", "Lots of blunders today. We need to talk."], "progUp": ["Your rating's going up. Look at you."], "progDown": ["Your rating took the stairs down lately."], "progStreak": ["You're keeping that goal streak alive. Nice."], "progLow": ["Bottom half for now. We'll fix that together."], "progHigh": ["You're better than most players. Don't let it go to your head."], "anHung": ["You leave pieces hanging like laundry."], "anTactic": ["You keep missing tactics. I'm hiding them right in front of you."], "anMated": ["You walk into checkmates like it's a hobby."], "anMate": ["You had checkmate and walked right past it. Ouch."], "anSlip": ["Your quiet moves are a little too quiet."], "anTime": ["You keep running out of time. The clock is not your friend."], "anFast": ["You play way too fast when you have time. Slow down, speedy."], "anThrown": ["You keep throwing winning games. Explain yourself."], "anPunish": ["Your opponents blunder and you just let them. Too nice."], "anOpen": ["Your openings need some love."], "anGood": ["Honestly? Not bad. I expected worse."], "rushStreak": ["You're on a streak. Don't break it now."], "rushLow": ["Puzzle rating's low, but that's why we practice."]};
   const VOICE_DIR = 'voice/';
   const G = {el:null, body:null, bub:null, hit:null, svg:null, shapes:null, hems:null, back:null, eyes:null, x:0, y:0, tx:0, ty:0, vx:0, vy:0, fl:1, last:0, next:0, act:0, face:'idle', off:false, mute:false, sleeping:false, raf:0, timer:0, blinkAt:0, px:-1, py:-1, drag:null, hold:0, pet:[], petAt:-1e9, hoverAt:-1e9, chatAt:0, audio:null, lastKey:{}};
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4631,7 +4657,7 @@ const Chesper = (() => {
     const el = document.createElement('div'); el.id = 'chesper'; el.className = 'cg';
     el.innerHTML = '<div class="cg-bub" aria-hidden="true"></div><button type="button" class="cg-hit" aria-label="Chesper, the site\'s ghost. Click to say hi, drag to move him."><div class="cg-body" data-face="idle">'+CG_SVG+'</div></button><div class="cg-shadow"></div>';
     document.body.appendChild(el);
-    Object.assign(G, {el, body: el.querySelector('.cg-body'), bub: el.querySelector('.cg-bub'), hit: el.querySelector('.cg-hit'), svg: el.querySelector('.cg-svg'), shapes: el.querySelectorAll('.cg-shape'), hems: el.querySelectorAll('.cg-hem'), back: el.querySelector('.cg-hemback'), eyes: el.querySelector('.f-idle .cg-eyes')});
+    Object.assign(G, {el, body: el.querySelector('.cg-body'), bub: el.querySelector('.cg-bub'), hit: el.querySelector('.cg-hit'), svg: el.querySelector('.cg-svg'), shapes: el.querySelectorAll('.cg-shape'), hems: el.querySelectorAll('.cg-hem'), back: el.querySelector('.cg-hemback'), eyes: el.querySelector('.f-idle .cg-eyes'), faceEl: el.querySelector('.cg-face')});
     shape(0, 0);
     bindPointer();
     const s = size(); G.x = G.tx = innerWidth - s - 24; G.y = G.ty = innerHeight - s - 50;
@@ -4710,15 +4736,15 @@ const Chesper = (() => {
     }
     G.tx = best.x; G.ty = best.y;
   }
-  function shape(ts, lean){
-    const d = cgShape(ts, lean), hm = cgHem(ts, lean);
+  function shape(ts, lean, A){
+    const d = cgShape(ts, lean, A), hm = cgHem(ts, lean);
     G.shapes.forEach(p => p.setAttribute('d', d)); G.hems.forEach(p => p.setAttribute('d', hm));
     G.back.setAttribute('d', cgHem(ts + .7, lean*1.3) + 'L44 196L200 200Z');
   }
   function loop(t){
     G.raf = requestAnimationFrame(loop);
     const dt = Math.min(48, t - (G.last || t)) / 1000; G.last = t;
-    const s = size(), ts = t/1000, rm = reduce(), b = busy(), held = !!(G.drag && G.drag.moved);
+    const s = size(), ts = t/1000, rm = reduce(), b = busy(), held = !!(G.drag && G.drag.moved); let st2 = 1;
     if(rm && !held && !G.puppet){ if(!G.placed){ G.x = innerWidth - s - 16; G.y = innerHeight - s - 40; } G.vx = G.vy = 0; }
     else {
       if(!held && !G.puppet && t > G.next){ target(); G.next = t + (G.sleeping ? 16000 : 7000 + Math.random()*6000); }
@@ -4736,10 +4762,39 @@ const Chesper = (() => {
     const lean = Math.max(-1, Math.min(1, -G.vx/(held ? 500 : 160)));
     const tilt = Math.max(-10, Math.min(10, G.vx/(held ? 40 : 18)));
     const want = held ? G.fl : G.x > innerWidth/2 ? -1 : 1; G.fl += (want - G.fl) * Math.min(1, dt*3);
-    if(!rm) shape(ts * (G.sleeping ? .5 : 1), lean * G.fl);
-    G.svg.style.transform = 'scale('+(Math.sign(G.fl)*Math.max(.15, Math.abs(G.fl))/st).toFixed(3)+','+st.toFixed(3)+')';
+    /* arms: float softly, wave when happy, fly up when scared or held */
+    const A = G.arm || (G.arm = {rx:0, ry:0, lx:0, ly:0}), fid = G.fid && t - G.fid.t0 < G.fid.dur ? G.fid : null, fc = G.face, sp2 = Math.hypot(G.vx, G.vy);
+    let T = {rx: Math.sin(ts*1.3)*2, ry: Math.sin(ts*1.7)*3 + Math.min(10, sp2/14), lx: -Math.sin(ts*1.2+1)*2, ly: Math.sin(ts*1.5+2)*3 + Math.min(10, sp2/14)};
+    const wave = k => { T.ry = -32 + Math.sin(ts*11)*7*k; T.rx = 4 + Math.sin(ts*11)*4*k; };
+    if(held){ T = {rx: 6 + Math.sin(ts*14)*5, ry: -26 + Math.sin(ts*13)*6, lx: -6 + Math.sin(ts*14+1)*5, ly: -26 + Math.sin(ts*13+1)*6}; }
+    else if(G.puppet){ T = {rx:-14, ry:14, lx:14, ly:14}; }
+    else if(G.sleeping){ T.ry = T.ly = 10; }
+    else if(fc === 'happy' || fc === 'star' || fc === 'love' || fc === 'wink') wave(1);
+    else if(fc === 'laugh'){ T = {rx:-6 + Math.sin(ts*16)*3, ry: 6 + Math.sin(ts*16)*4, lx: 6 - Math.sin(ts*16)*3, ly: 6 + Math.sin(ts*16+1)*4}; }
+    else if(fc === 'shock'){ T = {rx:8, ry:-22, lx:-8, ly:-22}; }
+    else if(fc === 'sad'){ T = {rx:-4, ry:9, lx:4, ly:9}; }
+    else if(fc === 'think'){ T.rx = -30; T.ry = -18 + Math.sin(ts*3)*2; }
+    else if(fc === 'smug'){ T.lx = 32; T.ly = -20 + Math.sin(ts*9)*2; }
+    else if(fc === 'determined'){ T.ry = -12 + Math.sin(ts*6)*3; T.ly = -12 + Math.sin(ts*6+1)*3; }
+    if(fid && fid.type === 'wave') wave(1);
+    const ak = Math.min(1, dt*9); for(const k in T) A[k] += (T[k] - A[k]) * ak;
+    if(!rm) shape(ts * (G.sleeping ? .5 : 1), lean * G.fl, A);
+    /* small idle fidgets now and then */
+    if(!G.fidAt) G.fidAt = t + 9000;
+    if(t > G.fidAt){
+      G.fidAt = t + 11000 + Math.random()*14000;
+      if(!rm && !b && !held && !G.puppet && !G.sleeping && fc === 'idle' && !G.bub.classList.contains('on')){
+        const ty = ['wave', 'look', 'stretch', 'twirl', 'look', 'wave'][Math.floor(Math.random()*6)];
+        G.fid = {type: ty, t0: t, dur: ty === 'look' ? 1800 : ty === 'stretch' ? 900 : 1500};
+        if(ty === 'twirl'){ G.body.classList.remove('a-hop','a-spin','a-shake','a-droop','a-wiggle'); void G.body.offsetWidth; G.body.classList.add('a-spin'); }
+      }
+    }
+    if(fid && fid.type === 'stretch'){ const q = Math.sin(Math.PI*(t - fid.t0)/fid.dur); st2 = 1 + q*.07; } else st2 = 1;
+    /* his face bobs while he talks */
+    if(G.faceEl){ const talking = G.audio && !G.audio.paused; const k = talking ? 1 + Math.abs(Math.sin(ts*15))*.045 : 1; if(k !== G.faceK){ G.faceK = k; G.faceEl.setAttribute('transform', k === 1 ? '' : 'translate(120 112) scale(1 '+k.toFixed(3)+') translate(-120 -112)'); } }
+    G.svg.style.transform = 'scale('+(Math.sign(G.fl)*Math.max(.15, Math.abs(G.fl))/st/Math.sqrt(st2)).toFixed(3)+','+(st*st2).toFixed(3)+')';
     G.el.style.transform = 'translate3d('+G.x.toFixed(1)+'px,'+(G.y + bob).toFixed(1)+'px,0)';
-    G.el.style.setProperty('--tilt', tilt.toFixed(1)+'deg');
+    G.el.style.setProperty('--tilt', (tilt + (held || G.puppet ? 0 : (G.ex||0)*.8*(G.fl < 0 ? -1 : 1))).toFixed(1)+'deg');
     G.el.style.setProperty('--sh', (1 - bob/14).toFixed(3));
     G.el.classList.toggle('flip', G.fl < 0);
     G.el.classList.toggle('busy', !!b || !!G.puppet || !!(typeof VS!=='undefined' && VS.on && curTab==='vs'));
@@ -4747,7 +4802,8 @@ const Chesper = (() => {
     /* eyes follow your pointer, and blink now and then */
     if(G.eyes){
       let ex = 0, ey = 0;
-      if(G.px >= 0){ const r = G.svg.getBoundingClientRect(), cx = r.left + r.width*.5, cy = r.top + r.height*.36, dx = (G.px - cx) * (G.fl < 0 ? -1 : 1), dy = G.py - cy, dd = Math.hypot(dx, dy) || 1, k = Math.min(1, dd/240); ex = dx/dd*3.6*k; ey = dy/dd*3*k; }
+      if(fid && fid.type === 'look'){ const q = (t - fid.t0)/fid.dur; ex = (q < .45 ? -1 : q < .9 ? 1 : 0) * 3.4; ey = -.6; }
+      else if(G.px >= 0){ const r = G.svg.getBoundingClientRect(), cx = r.left + r.width*.5, cy = r.top + r.height*.36, dx = (G.px - cx) * (G.fl < 0 ? -1 : 1), dy = G.py - cy, dd = Math.hypot(dx, dy) || 1, k = Math.min(1, dd/240); ex = dx/dd*3.6*k; ey = dy/dd*3*k; }
       G.ex = (G.ex||0) + (ex - (G.ex||0)) * Math.min(1, dt*8); G.ey = (G.ey||0) + (ey - (G.ey||0)) * Math.min(1, dt*8);
       if(!G.blinkAt) G.blinkAt = t + 2500;
       const bl = t - G.blinkAt, sy = bl < 0 ? 1 : bl < 70 ? 1 - bl/70*.9 : bl < 160 ? .1 + (bl-70)/90*.9 : 1;
@@ -4759,7 +4815,7 @@ const Chesper = (() => {
     if(!G.sleeping && t - G.act > 70000 && !b){ G.sleeping = true; setFace('sleep'); bubble(L.sleep[0], 0); voice('sleep', 0); G.next = 0; }
   }
   function wake(){ G.act = performance.now(); if(G.sleeping){ G.sleeping = false; setFace('idle'); hideBub(); } }
-  function setFace(f){ G.face = f; if(G.body){ G.body.dataset.face = f; G.body.classList.toggle('blush', /happy|love/.test(f)); } }
+  function setFace(f){ G.face = f; if(G.body){ G.body.dataset.face = f; G.body.classList.toggle('blush', /happy|love|laugh|wink/.test(f)); } }
   function hideBub(){ if(G.bub) G.bub.classList.remove('on'); }
   function bubble(text, ms){ G.bub.textContent = text; G.bub.classList.add('on'); clearTimeout(G.timer); if(ms) G.timer = setTimeout(() => { hideBub(); if(!G.sleeping && !G.drag) setFace('idle'); }, ms); }
   function say(ki, ms, face, anim){
@@ -4782,8 +4838,8 @@ const Chesper = (() => {
       case 'mine': say(pick('mine'), 2600, 'love', 'spin'); break;
       case 'combo': say(pick(L['combo'+d.n] ? 'combo'+d.n : 'solve'), 2200, 'star', 'spin'); break;
       case 'level': say(pick('level'), 2400, 'star', 'spin'); break;
-      case 'miss': say(pick(d.lost ? 'lost' : 'miss'), 1900, d.lost ? 'shock' : 'sad', 'shake'); break;
-      case 'time': say(pick('time'), 2300, 'sad', 'droop'); break;
+      case 'miss': say(pick(d.lost ? 'lost' : 'miss'), 2300, d.lost ? 'shock' : Math.random() < .5 ? 'smug' : 'sad', 'shake'); break;
+      case 'time': say(pick('time'), 2300, Math.random() < .5 ? 'smug' : 'sad', 'droop'); break;
       case 'record': say(pick('record'), 3200, 'love', 'spin'); break;
       case 'over': say(pick('over'), 2800, 'happy', 'wiggle'); break;
       case 'daily': say(pick('daily'), 2800, 'star', 'spin'); break;
@@ -4794,16 +4850,17 @@ const Chesper = (() => {
         break;
       case 'think': say(pick('think'), 0, 'think', 'wiggle'); break;
       case 'found': say(pick('found'), 2800, 'happy', 'hop'); break;
-      case 'poke': say(pick('poke'), 1600, Math.random() < .5 ? 'happy' : 'shock', 'spin'); break;
+      case 'poke': say(pick('poke'), 1900, ['happy','shock','wink','laugh'][Math.floor(Math.random()*4)], 'spin'); break;
       case 'drag': say(pick('drag'), 0, 'shock', 'wiggle'); break;
       case 'drop': say(pick('drop'), 2200, 'happy', 'hop'); break;
       case 'pet': say(pick('pet'), 2400, 'love', 'wiggle'); break;
       case 'hover': say(pick('hover'), 1600, 'happy', null); break;
-      case 'chat': say(pick('chat'), 4200, 'think', 'wiggle'); break;
+      case 'chat': say(pick('chat'), 4200, Math.random() < .5 ? 'think' : 'wink', 'wiggle'); break;
+      case 'line': if(L[d.k]) say(pick(d.k), d.ms || 3200, d.face || 'happy', d.anim || null); break;
       case 'vs': {
-        const F = {vstart:'happy', vbest:'star', vgood:'happy', vinacc:'think', vmistake:'shock', vblunder:'shock', vcheck:'happy', vtake:'happy', vwin:'star', vlose:'happy', vdraw:'think', vhint:'think'};
-        const A = {vbest:'hop', vmistake:'shake', vblunder:'shake', vwin:'spin', vlose:'wiggle'};
-        if(L[d.k]) say(pick(d.k), d.k === 'vstart' ? 2600 : 2400, d.face || F[d.k] || 'happy', A[d.k] || null);
+        const F = {vstart:'determined', vbest:'star', vgood:'happy', vinacc:'smug', vmistake:'smug', vblunder: Math.random() < .5 ? 'laugh' : 'smug', vcheck:'smug', vtake:'smug', vwin:'star', vlose:'happy', vdraw:'think', vhint:'think', vhisbad:'wink', vwinning:'shock', vlosing:'smug', vcastle:'happy', rcIntro:'think', rcWinGreat:'love', rcWinMessy:'laugh', rcLoseClose:'wink', rcLoseRough:'smug', rcDraw:'think'};
+        const A = {vbest:'hop', vmistake:'wiggle', vblunder:'shake', vwin:'spin', vlose:'wiggle', vhisbad:'wiggle', vwinning:'shake', vlosing:'wiggle', rcWinGreat:'spin', rcWinMessy:'hop', rcLoseRough:'wiggle', rcLoseClose:'hop'};
+        if(L[d.k]) say(pick(d.k), d.ms || (d.k === 'vstart' ? 2600 : 3000), d.face || F[d.k] || 'happy', A[d.k] || null);
         break;
       }
     }
@@ -4845,7 +4902,7 @@ const VS_LEVELS = [
   {id:'club', name:'Club', note:'Around 1600, punishes loose pieces', skill:10, depth:8},
   {id:'hard', name:'Hard', note:'Around 2000 and up, very tough', skill:17, depth:12}
 ];
-const VS = {on:false, level:'casual', side:'w', chess:null, pb:null, busy:false, before:null, log:[], over:null, gen:0, hint:null, eng:null};
+const VS = {on:false, level:'casual', side:'w', chess:null, pb:null, busy:false, before:null, log:[], over:null, gen:0, hint:null, eng:null, rv:null, said:{}};
 function vsEngine(){
   if(VS.eng) return VS.eng;
   const w = new Worker(URL.createObjectURL(new Blob([document.getElementById('sfsrc').textContent], {type:'text/javascript'})));
@@ -4883,7 +4940,7 @@ function renderVs(){
 }
 function vsStart(){
   const side = VS.side === 'r' ? (Math.random() < .5 ? 'w' : 'b') : VS.side;
-  Object.assign(VS, {on:true, me:side, chess:new Chess(), busy:false, before:null, log:[], over:null, gen:VS.gen+1, hint:null, feed:null});
+  Object.assign(VS, {on:true, me:side, chess:new Chess(), busy:false, before:null, log:[], over:null, gen:VS.gen+1, hint:null, feed:null, rv:null, rc:null, said:{}, lastA:null});
   $('#vs').innerHTML = '<section class="vsg"><div class="vsplay"><div class="vsbar" id="vstop"></div><div class="boardbox"><div class="board" id="vsboard"></div></div><div class="vsbar" id="vsbot"></div><div class="vsmoves" id="vsmoves"></div></div><div class="vsside" id="vsside"></div></section>';
   VS.pb = PlayBoard($('#vsboard')); VS.pb.onMove = vsMove;
   VS.pb.set(VS.chess.fen(), {flip: side === 'b', side: side === 'w' ? 'w' : null, extra:{}});
@@ -4902,7 +4959,7 @@ async function vsMove(uci){
   VS.busy = true; VS.hint = null;
   VS.pb.set(VS.chess.fen(), {side:null, anim:{from:mv.from, to:mv.to}, extra:{chk: checkSq(VS.chess), hl:[mv.from, mv.to]}});
   sanSound(mv.san);
-  const entry = {san:mv.san, color:mv.color, grade:null}; VS.log.push(entry);
+  const entry = {san:mv.san, color:mv.color, grade:null, uci, fen0, fen1:VS.chess.fen()}; VS.log.push(entry);
   vsDraw();
   /* instant feedback: compare the position before and after your move */
   const fen1 = VS.chess.fen();
@@ -4910,9 +4967,16 @@ async function vsMove(uci){
   if(gen !== VS.gen) return;
   const drop = (vsWc(b, VS.me) - vsWc(a, VS.me))/2;
   const g = b && b.best && b.best.slice(0,4) === uci.slice(0,4) ? 'best' : drop < .03 ? 'good' : drop < .1 ? 'ok' : drop < .2 ? 'inacc' : drop < .3 ? 'mistake' : 'blunder';
-  entry.grade = g;
-  VS.feed = {g, san:mv.san, better: (g === 'inacc' || g === 'mistake' || g === 'blunder') && b.best ? vsSan(fen0, b.best) : null, betterUci: b && b.best, fen0};
-  if(!vsEnd()){ Chesper.react('vs', {k: VS_GRADE[g][1]}); vsDraw(); setTimeout(() => vsChesper(gen), g === 'blunder' || g === 'mistake' ? 1500 : 700); }
+  entry.grade = g; entry.drop = Math.max(0, drop); entry.wb = vsWc(b, VS.me); entry.wa = vsWc(a, VS.me); VS.lastA = entry.wa;
+  const bad = g === 'inacc' || g === 'mistake' || g === 'blunder';
+  if(bad && b.best){ entry.better = vsSan(fen0, b.best); entry.betterUci = b.best; }
+  VS.feed = {g, san:mv.san, better: entry.better || null, betterUci: b && b.best, fen0};
+  if(!vsEnd()){
+    let k = VS_GRADE[g][1];
+    if(!bad && /^O-O/.test(mv.san) && !VS.said.castle){ VS.said.castle = 1; k = 'vcastle'; }
+    else if(!bad && entry.wa > .7 && !VS.said.win){ VS.said.win = 1; k = 'vwinning'; }
+    Chesper.react('vs', {k}); vsDraw(); setTimeout(() => vsChesper(gen), g === 'blunder' || g === 'mistake' ? 1700 : 800);
+  }
 }
 async function vsChesper(gen){
   if(gen !== VS.gen || !VS.on) return;
@@ -4928,12 +4992,20 @@ async function vsChesper(gen){
   const mv = VS.chess.move({from, to, promotion:uci[4]||'q'}); if(!mv) return;
   VS.pb.set(VS.chess.fen(), {side: VS.me, anim: carried ? null : {from, to}, extra:{chk: checkSq(VS.chess), hl:[from, to]}});
   sanSound(mv.san);
-  VS.log.push({san:mv.san, color:mv.color, grade:null, his:true});
+  const his = {san:mv.san, color:mv.color, grade:null, his:true, uci, fen0:fen, fen1:VS.chess.fen()};
+  VS.log.push(his);
   VS.busy = false;
   if(vsEnd()) return;
-  if(mv.san.indexOf('+') >= 0 && Math.random() < .7) Chesper.react('vs', {k:'vcheck', quiet:true});
-  else if(mv.captured && Math.random() < .5) Chesper.react('vs', {k:'vtake', quiet:true});
   VS.before = getEngine().evaluate(VS.chess.fen(), 11);
+  const prev = VS.lastA;
+  VS.before.then(e => {
+    if(gen !== VS.gen || !VS.on || !e) return;
+    const w = vsWc(e, VS.me); his.wa = w;
+    if(prev != null && w - prev > .35 && Date.now() - (VS.said.slip || 0) > 30000){ VS.said.slip = Date.now(); Chesper.react('vs', {k:'vhisbad'}); }
+    else if(w < -.6 && !VS.said.lose){ VS.said.lose = 1; Chesper.react('vs', {k:'vlosing'}); }
+    else if(mv.san.indexOf('+') >= 0 && Math.random() < .7) Chesper.react('vs', {k:'vcheck'});
+    else if(mv.captured && Math.random() < .55) Chesper.react('vs', {k:'vtake'});
+  });
   vsDraw();
 }
 function vsEnd(){
@@ -4947,10 +5019,73 @@ function vsFinish(res, why){
   VS.on = false; VS.busy = false; VS.over = {res, why}; VS.gen++;
   if(VS.pb) VS.pb.side = null;
   const S = vsStats(), r = S[VS.level] = S[VS.level] || {w:0, l:0, d:0}; r[res]++; store.set('ct:vs', S);
-  Chesper.react('vs', {k: res === 'w' ? 'vwin' : res === 'l' ? 'vlose' : 'vdraw', face: res === 'w' ? 'star' : res === 'l' ? 'happy' : 'think'});
+  VS.rc = vsRecap(res);
+  if(why === 'You resigned') Chesper.react('vs', {k: VS.rc.verdict, ms: 4200});
+  else {
+    Chesper.react('vs', {k: res === 'w' ? 'vwin' : res === 'l' ? 'vlose' : 'vdraw', face: res === 'w' ? 'star' : res === 'l' ? 'happy' : 'think'});
+    const g0 = VS.gen; setTimeout(() => { if(VS.gen === g0 && VS.over && !VS.rv) Chesper.react('vs', {k: VS.rc.verdict, ms: 4200}); }, 3600);
+  }
   if(res === 'w'){ confetti(); Snd.play('level'); } else Snd.play('done');
   vsDraw();
 }
+/* ---------- the recap after a game ---------- */
+function vsRecap(res){
+  const mine = VS.log.filter(m => !m.his && m.grade), acc = mine.map(m => Math.max(0, Math.min(100, 103.1668*Math.exp(-0.04354*(m.drop||0)*100) - 3.1669)));
+  const A = acc.length ? Math.round(acc.reduce((p, q) => p+q, 0)/acc.length) : 0;
+  const tally = {}; mine.forEach(m => tally[m.grade] = (tally[m.grade]||0)+1);
+  const errs = mine.filter(m => m.grade === 'inacc' || m.grade === 'mistake' || m.grade === 'blunder');
+  const worst = errs.slice().sort((p, q) => q.drop - p.drop)[0] || null;
+  /* turning point: the move that swung your chances the most */
+  let turn = null, last = 0;
+  VS.log.forEach((m, i) => { if(m.wa == null) return; const d = m.wa - last; if(!turn || Math.abs(d) > Math.abs(turn.d)) turn = {i, d, m}; last = m.wa; });
+  if(turn && Math.abs(turn.d) < .25) turn = null;
+  const pts = [0].concat(VS.log.filter(m => m.wa != null).map(m => m.wa));
+  const bl = tally.blunder || 0, verdict = res === 'd' ? 'rcDraw' : res === 'w' ? (A >= 80 && !bl ? 'rcWinGreat' : 'rcWinMessy') : (!bl && (tally.mistake||0) <= 1 ? 'rcLoseClose' : 'rcLoseRough');
+  return {acc:A, tally, errs, worst, turn, pts, verdict, moves: Math.ceil(VS.log.length/2)};
+}
+function vsMoveNo(i){ const first = VS.log.length && VS.log[0].color === 'b'; return Math.floor((i + (first ? 1 : 0))/2) + 1; }
+function vsGraph(pts){
+  if(pts.length < 3) return '';
+  const W = 300, H = 74, n = pts.length - 1, X = i => (i/n*W).toFixed(1), Y = v => ((1 - (v+1)/2)*H).toFixed(1);
+  const line = pts.map((v, i) => (i ? 'L' : 'M')+X(i)+' '+Y(v)).join('');
+  return '<figure class="vsgraph"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Your winning chances through the game"><rect x="0" y="0" width="'+W+'" height="'+(H/2)+'" class="up"/><rect x="0" y="'+(H/2)+'" width="'+W+'" height="'+(H/2)+'" class="dn"/><path d="'+line+'L'+W+' '+(H/2)+'L0 '+(H/2)+'Z" class="area"/><path d="'+line+'" class="ln"/></svg><figcaption><span>You ahead</span><span>Chesper ahead</span></figcaption></figure>';
+}
+function vsRecapHtml(){
+  const R = VS.rc, lv = vsLevel(), O = VS.over; if(!R) return '';
+  const acW = R.acc >= 85 ? 'Excellent' : R.acc >= 70 ? 'Solid' : R.acc >= 55 ? 'Shaky' : 'Rough';
+  let h = '<div class="vsres '+O.res+'"><b>'+(O.res === 'w' ? 'You won' : O.res === 'l' ? 'Chesper won' : 'Draw')+'</b><span>'+esc(O.why)+', on '+esc(lv.name)+', '+R.moves+' moves.</span></div>';
+  h += '<div class="vsrc"><div class="vsacc"><b>'+R.acc+'<small>%</small></b><span>accuracy<br>'+acW+'</span></div><ul class="vstally">'+['best','good','ok','inacc','mistake','blunder'].map(k => '<li class="g-'+VS_GRADE[k][2]+'"><b>'+(R.tally[k]||0)+'</b>'+VS_GRADE[k][0].replace(' move','')+'</li>').join('')+'</ul></div>';
+  h += vsGraph(R.pts);
+  const lines = [];
+  if(R.worst){ const i = VS.log.indexOf(R.worst); lines.push('<li><span class="k">Worst move</span><span>Move '+vsMoveNo(i)+', <b>'+esc(R.worst.san)+'</b> cost you '+Math.round(R.worst.drop*100)+'% winning chance.'+(R.worst.better ? ' <b>'+esc(R.worst.better)+'</b> was better.' : '')+'</span></li>'); }
+  if(R.turn && R.turn.m !== R.worst){ const T = R.turn, no = vsMoveNo(T.i); lines.push('<li><span class="k">Turning point</span><span>'+(T.m.his ? 'Move '+no+', Chesper played <b>'+esc(T.m.san)+'</b>'+(T.d > 0 ? ' and handed you the game.' : ' and took over.') : 'Move '+no+', your <b>'+esc(T.m.san)+'</b>'+(T.d > 0 ? ' put you on top.' : ' turned the game against you.'))+'</span></li>'); }
+  if(!R.errs.length) lines.push('<li><span class="k">Clean game</span><span>No inaccuracies, mistakes or blunders. Chesper is impressed.</span></li>');
+  h += '<ul class="vskeys">'+lines.join('')+'</ul>';
+  h += '<div class="vsbtns">'+(R.errs.length ? '<button type="button" class="vsgo" id="vsreview">Review my mistakes ('+R.errs.length+')</button>' : '')+'<button type="button" class="tb" id="vsreplay">Replay the game</button></div>';
+  h += '<div class="vsbtns"><button type="button" class="'+(R.errs.length ? 'tb' : 'vsgo')+'" id="vsagain">Rematch</button><button type="button" class="tb" id="vsback">Change level</button></div>';
+  return h;
+}
+/* step through your mistakes, or the whole game */
+function vsRvShow(){
+  const V = VS.rv; if(!V) return;
+  if(V.mode === 'mis'){
+    const m = V.list[V.i];
+    VS.pb.set(m.fen0, {side:null, extra:{arrows:[{uci:m.uci, good:false}].concat(m.betterUci ? [{uci:m.betterUci, good:true}] : [])}});
+  } else {
+    const m = V.i >= 0 ? VS.log[V.i] : null;
+    VS.pb.set(m ? m.fen1 : new Chess().fen(), {side:null, extra: m ? {hl:[m.uci.slice(0,2), m.uci.slice(2,4)], chk: checkSq(new Chess(m.fen1))} : {}});
+  }
+}
+function vsRvHtml(){
+  const V = VS.rv, nav = (a, b) => '<div class="vsbtns vsnav"><button type="button" class="tb" id="vsprev"'+(a ? '' : ' disabled')+'>Back</button><button type="button" class="tb" id="vsnext"'+(b ? '' : ' disabled')+'>Next</button><button type="button" class="tb" id="vsdone">Back to recap</button></div>';
+  if(V.mode === 'mis'){
+    const m = V.list[V.i], G = VS_GRADE[m.grade], i = VS.log.indexOf(m);
+    return '<p class="sub">Mistake '+(V.i+1)+' of '+V.list.length+'</p><div class="vsfeed g-'+G[2]+'"><span class="tag">'+G[0]+'</span><p>Move '+vsMoveNo(i)+'. You played <b>'+esc(m.san)+'</b>, the red arrow. Your winning chance fell by '+Math.round(m.drop*100)+'%.'+(m.better ? ' The green arrow shows <b>'+esc(m.better)+'</b>, the better move.' : '')+'</p></div>'+nav(V.i > 0, V.i < V.list.length-1);
+  }
+  const m = V.i >= 0 ? VS.log[V.i] : null, G = m && m.grade ? VS_GRADE[m.grade] : null;
+  return '<p class="sub">'+(m ? 'Move '+vsMoveNo(V.i)+' of '+R_moves()+'. '+(m.his ? 'Chesper' : 'You')+' played <b>'+esc(m.san)+'</b>'+(G ? ', '+G[0].toLowerCase()+'.' : '.')+(m.better ? ' Better was <b>'+esc(m.better)+'</b>.' : '') : 'The starting position. Tap Next to step through the game.')+'</p>'+nav(V.i >= 0, V.i < VS.log.length-1);
+}
+function R_moves(){ return VS.rc ? VS.rc.moves : Math.ceil(VS.log.length/2); }
 function vsDraw(){
   const side = $('#vsside'); if(!side) return;
   const lv = vsLevel(), my = VS.chess ? VS.chess.turn() === VS.me : false, F = VS.feed, G = F && VS_GRADE[F.g];
@@ -4968,21 +5103,23 @@ function vsDraw(){
   $('#vsmoves').innerHTML = pairs ? '<ol>'+pairs+'</ol>' : '';
   const ml = $('#vsmoves ol'); if(ml) ml.scrollTop = ml.scrollHeight;
   let h = '<h2>Play Chesper</h2>';
-  if(VS.over){
-    const R = VS.over;
-    h += '<div class="vsres '+R.res+'"><b>'+(R.res === 'w' ? 'You won' : R.res === 'l' ? 'Chesper won' : 'Draw')+'</b><span>'+esc(R.why)+', on '+esc(lv.name)+'.</span></div>';
-    const tally = {}; VS.log.filter(m => m.grade).forEach(m => tally[m.grade] = (tally[m.grade]||0)+1);
-    h += '<p class="sub">Your moves: '+['best','good','ok','inacc','mistake','blunder'].filter(k => tally[k]).map(k => tally[k]+' '+VS_GRADE[k][0].toLowerCase()+(tally[k] > 1 && !/[sy]$/.test(VS_GRADE[k][0]) ? 's' : '')).join(', ')+'.</p>';
-    h += '<div class="vsbtns"><button type="button" class="vsgo" id="vsagain">Play again</button><button type="button" class="tb" id="vsback">Change level</button></div>';
-  } else {
+  if(VS.over && VS.rv) h += vsRvHtml();
+  else if(VS.over) h += vsRecapHtml();
+  else {
     if(F) h += '<div class="vsfeed g-'+G[2]+'"><span class="tag">'+G[0]+'</span><p><b>'+esc(F.san)+'</b> '+({best:'was the best move here.', good:'was a good move.', ok:'was fine.', inacc:'was a bit loose.', mistake:'was a mistake.', blunder:'was a blunder.'})[F.g]+(F.better ? ' Better was <b>'+esc(F.better)+'</b>.' : '')+'</p>'+(F.better ? '<button type="button" class="linkbtn" id="vsshow">Show the better move</button>' : '')+'</div>';
     else h += '<p class="sub">'+(VS.me === 'w' ? 'You have White, so you move first.' : 'You have Black. Chesper moves first.')+' Drag a piece or tap it, then tap where it goes.</p>';
     h += '<div class="vsbtns"><button type="button" class="tb" id="vshint"'+(my && !VS.busy ? '' : ' disabled')+'>Hint</button><button type="button" class="tb" id="vsundo"'+(VS.log.length >= 2 && my && !VS.busy ? '' : ' disabled')+'>Take back</button><button type="button" class="tb" id="vsresign">Resign</button></div>';
   }
   side.innerHTML = h;
   const on = (id, f) => { const b = document.getElementById(id); if(b) b.onclick = f; };
-  on('vsagain', () => { VS.over = null; vsStart(); });
-  on('vsback', () => { VS.over = null; VS.on = false; renderVs(); });
+  on('vsagain', () => { VS.over = null; VS.rv = null; vsStart(); });
+  on('vsback', () => { VS.over = null; VS.rv = null; VS.on = false; renderVs(); });
+  const endRv = () => { VS.rv = null; VS.pb.set(VS.chess.fen(), {side:null, extra:{chk: checkSq(VS.chess)}}); vsDraw(); };
+  on('vsreview', () => { VS.rv = {mode:'mis', list: VS.rc.errs, i:0}; vsRvShow(); vsDraw(); Chesper.react('vs', {k:'rcIntro'}); });
+  on('vsreplay', () => { VS.rv = {mode:'all', i:-1}; vsRvShow(); vsDraw(); });
+  on('vsprev', () => { if(VS.rv){ VS.rv.i--; vsRvShow(); vsDraw(); } });
+  on('vsnext', () => { if(VS.rv){ VS.rv.i++; vsRvShow(); vsDraw(); if(VS.rv.mode === 'all'){ const m = VS.log[VS.rv.i]; if(m) sanSound(m.san); } } });
+  on('vsdone', endRv);
   on('vsresign', () => { if(VS.on && confirmLite('#vsresign')) vsFinish('l', 'You resigned'); });
   on('vsshow', () => { if(!F) return; VS.pb.set(F.fen0, {side:null, extra:{arrows:[{uci:F.betterUci, good:true}]}}); setTimeout(() => { if(VS.chess) VS.pb.set(VS.chess.fen(), {side: VS.on && !VS.busy && VS.chess.turn() === VS.me ? VS.me : null, extra:{chk: checkSq(VS.chess)}}); }, 2200); });
   on('vshint', async () => {
@@ -4992,7 +5129,7 @@ function vsDraw(){
   });
   on('vsundo', () => {
     if(VS.busy || VS.log.length < 2) return;
-    VS.chess.undo(); VS.chess.undo(); VS.log.splice(-2); VS.feed = null; VS.gen++;
+    VS.chess.undo(); VS.chess.undo(); VS.log.splice(-2); VS.feed = null; VS.gen++; VS.lastA = null;
     VS.pb.set(VS.chess.fen(), {side: VS.me, extra:{chk: checkSq(VS.chess)}});
     VS.before = getEngine().evaluate(VS.chess.fen(), 11); vsDraw();
   });
@@ -5021,6 +5158,56 @@ function showTab(t, push){
   if(t==='rush') renderRush();
   if(t==='an') renderAnalyze();
   if(t==='vs') renderVs();
+  if(push) setTimeout(() => cgTalk(t), 450);
+}
+
+/* ---------- Chesper talks about your stats ---------- */
+function cgPickKeys(t){
+  const K = [], add = (k, face, anim) => K.push({k, face, anim});
+  const today = sameDay(state.day, new Date());
+  if(t === 'day' || t === 'dayload'){
+    if(!state.user) return t === 'day' ? [{k:'tabDay', face:'happy'}] : [];
+    const s = Core.summarize(state.games||[], state.user), n = s.played;
+    let bl = 0; (state.games||[]).forEach(g => { bl += counts(state.an[g.url]).b; });
+    if(!n){ if(today) add('dayNone', 'smug', 'wiggle'); else add('none', 'think', 'wiggle'); }
+    else {
+      if(n >= 12) add('dayMany', 'shock', 'shake');
+      if(bl >= 4) add('dayBlunders', 'smug', 'wiggle');
+      if(s.win - s.loss >= 3) add('dayWinBig', 'star', 'hop');
+      else if(s.loss - s.win >= 3) add('dayLoseBig', 'smug', 'wiggle');
+      else if(n >= 4 && s.win === s.loss) add('dayEven', 'think', 'wiggle');
+      if(!K.length) add(s.win >= s.loss ? 'win' : 'rough', s.win > s.loss ? 'love' : s.win === s.loss ? 'happy' : 'sad', s.win >= s.loss ? 'hop' : 'droop');
+    }
+    if(t === 'day' && Math.random() < .3) add('tabDay', 'happy', 'hop');
+  } else if(t === 'prog'){
+    const H = state.hist;
+    if(H){
+      const cls = Object.keys(H).sort((a, b) => H[b].length - H[a].length)[0], ser = cls ? H[cls] : [];
+      if(ser.length > 2){ const cur = ser[ser.length-1], wk = ser.filter(x => x.t < cur.t - 7*864e5).pop() || ser[0], d = cur.r - wk.r; if(d >= 20) add('progUp', 'star', 'hop'); else if(d <= -20) add('progDown', 'smug', 'wiggle'); }
+      const pr = H.rapid && H.rapid.length ? H.rapid[H.rapid.length-1].r : null;
+      if(pr){ const P = pctOf(pr), p = P.p != null ? P.p : P.below != null ? 0 : 99; if(p < 50) add('progLow', 'smug', 'wiggle'); else if(p >= 80) add('progHigh', 'wink', 'hop'); }
+    }
+    const goal = state.user && store.get(goalKey());
+    if(goal && state.allGames){ const G = goalStats(goal); if(G.cur >= 3) add('progStreak', 'love', 'hop'); }
+    if(!K.length || Math.random() < .25) add('tabProg', 'happy', 'hop');
+  } else if(t === 'rush'){
+    const R = prGet(), st = streakOf(ppGet().days);
+    if(st >= 3) add('rushStreak', 'star', 'hop');
+    if(R.n >= 5 && R.r < 900) add('rushLow', 'smug', 'wiggle');
+    if(!K.length || Math.random() < .4) add('tabRush', 'wink', 'hop');
+  } else if(t === 'an') add('tabAn', 'smug', 'wiggle');
+  else if(t === 'px') add('tabPx', 'smug', 'wiggle');
+  else if(t === 'vs' && !VS.on && !VS.over) add('tabVs', 'determined', 'hop');
+  return K;
+}
+function cgTalk(t, force){
+  const now = Date.now();
+  if(!force && now - (cgTalk.at || 0) < 9000) return;
+  if(typeof RU !== 'undefined' && RU.on) return;
+  const K = cgPickKeys(t); if(!K.length) return;
+  const c = K[Math.floor(Math.random()*K.length)];
+  cgTalk.at = now;
+  Chesper.react('line', {k:c.k, face:c.face, anim:c.anim, ms:3600});
 }
 
 /* ---------- render ---------- */
@@ -5047,7 +5234,7 @@ function dayUI(){
 }
 function render(){
   const s = Core.summarize(state.games, state.user), n = s.played;
-  if(curTab==='day'){ const ck = state.user+'|'+state.day.toDateString(); if(render.ck !== ck){ render.ck = ck; setTimeout(() => Chesper.react('stats', {n, w:s.win, l:s.loss}), 700); } }
+  if(curTab==='day'){ const ck = state.user+'|'+state.day.toDateString(); if(render.ck !== ck){ render.ck = ck; setTimeout(() => cgTalk('dayload', true), 700); } }
   const pct = k => (100*s[k]/n).toFixed(1)+'%';
   const day = sameDay(state.day,new Date()) ? 'today' : 'on '+dayName(state.day);
   const pts = w => odd ? (w ? w : '')+'<sup>½</sup>' : String(w);
@@ -5100,6 +5287,7 @@ function renderWorst(){
   list.sort((p,q) => q.x.drop-p.x.drop);
   const el = $('#worst'); if(!el) return;
   const pending = state.games.some(g => !state.an[g.url] || (!state.an[g.url].cls && !state.an[g.url].skip));
+  if(!pending && curTab==='day' && state.games.length){ const bk = state.user+'|'+state.day.toDateString(); if(cgTalk.bk !== bk){ cgTalk.bk = bk; let bl = 0; state.games.forEach(g => { bl += counts(state.an[g.url]).b; }); if(bl >= 4) setTimeout(() => { cgTalk.at = 0; Chesper.react('line', {k:'dayBlunders', face:'smug', anim:'wiggle', ms:3800}); }, 1200); } }
   if(!list.length){ el.innerHTML = '<p class="sub">'+(pending?'Stockfish is checking your games. Results fill in as each game finishes.':'No blunders or mistakes. Nice day.')+'</p>'; return; }
   el.innerHTML = list.slice(0,5).map((w,k) => {
     const o = Core.outcome(w.g, state.user);
