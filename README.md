@@ -26,3 +26,12 @@ Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions 
 - `.nojekyll` — GitHub Pages configuration.
 
 - **Mascot:** 15 unique pixel-aligned transparent 256×256 WebP illustrated cloud-knight sprites driven by Lissajous figure-8 idle glide, spring-interpolated 2.5D perspective turns/pitch/bank (`rotateX`/`rotateY`/`rotateZ`), volume-preserving breathing and momentum squash-and-stretch, elastic expression-swap pops, sling/inertia drag with speed-scaled cloud ribbon trails, curved parabolic piece-carry swoops, Web Audio RMS audio-synced glow/lift/bounce (with safe fallback), dynamic ground shadow, mood-shifted auras/bursts (frost/gold/coral/violet), and a gothic frosted-glass speech bubble.
+
+### Spooky Sway Update
+- **Fluid ghost-tail wave:** 60fps `<canvas>` slice-wave renderer keeps the top ~65% (hat, head, eyes, face, arms) crisp and waves the bottom ~35% wispy tail with progressive quadratic sine motion and drag velocity lag (`prefers-reduced-motion` draws static).
+- **Original spooky move-grade badges:** Inline gothic SVG badges (`best` four-point star, `good` crescent sparkle, `ok` silver-mist ring, `inacc` candle flame, `mistake` lightning bolt, `blunder` cute skull) pop into the destination square corner in Play Chesper and appear beside move tags and the move list.
+- **Chill `OK` feedback:** `Fine` is now **`OK`** with a slightly relaxed band (`< 12.5%` win-chance drop); `Best`, `Good`, and `OK` skip the "Better was..." nudge and "Show the better move" button so suggestions only show on real `Inaccuracy`, `Mistake`, and `Blunder` moves.
+
+### Physical Drag-Carry Update
+- **4-stage piece drag in Play Chesper:** Chesper swoops to the source square, grabs & lifts a floating `.vs-carried` clone matching your active piece set (`Staunty`, `Merida`, `Classic`) with a board contact shadow and pickup puff burst, flies along a parabolic arc with live RAF-synced **pendulum swing** and telekinetic frost-blue glow, then drops with a cushioned settle (`1.16 → 0.94 → 1.0`) and landing burst.
+- **Safe cancellation & reduced motion:** Starting a new game, undoing, resigning, switching tabs, or hiding Chesper immediately cancels any active carry and restores hidden board pieces cleanly (`prefers-reduced-motion` moves instantly).
