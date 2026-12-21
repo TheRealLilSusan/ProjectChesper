@@ -1,6 +1,6 @@
 # Chesper
 
-A browser-based chess companion built around your public chess.com games, Lichess puzzles, and **Chesper** — an animated ghost coach with **340** voiced reaction clips in `voice/`.
+A browser-based chess companion built around your public chess.com games, Lichess puzzles, and **Chesper** — an animated **blue cloud knight** mascot with a soft translucent glow, a tilted black-and-gold chess knight hat, a subtle drifting cloud trail, and **340** voiced reaction clips in `voice/`.
 
 Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions on your device, and your settings, streaks, review deck, and cached evaluations stay in `localStorage` — nothing is sent anywhere except public chess.com game lookups.
 
@@ -15,8 +15,8 @@ Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions 
 
 ## Appearance & Audio
 
-- **Dark mode** — Follows your system color scheme (`light-dark()`) with the ghost theme palette.
-- **Board themes & piece sets** — Switch board themes (including SVG-filtered marble boards) and choose from **4 piece sets**: `3D studio`, `Staunty`, `Merida`, and `Classic`.
+- **Black gothic ghost theme** — Defaults to deep obsidian slate with frosty ghost-blue (`#7ec8ff`) and antique gold (`#d6b267`) accents, `Cinzel` wordmark, `Inter` UI typography, and a clean **Light mode** toggle in Settings.
+- **Board themes & piece sets** — Switch board themes (including SVG-filtered marble boards) and choose from **3 piece sets**: `Staunty`, `Merida`, and `Classic`.
 - **Sound & Voice** — Move/feedback sound effects are synthesized in the browser with Web Audio, and Chesper's spoken reactions are loaded from **340 MP3 files** in `voice/`. Toggle SFX or Chesper's voice independently from the UI.
 
 ## Repository Structure
