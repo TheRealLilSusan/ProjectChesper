@@ -879,7 +879,7 @@ html[data-tab="vs"] .tabbar .day{visibility:hidden}
      <input id="u" name="u" placeholder="chess.com username" aria-label="chess.com username" spellcheck="false" autocapitalize="off">
      <button class="btn" id="go" type="submit">Show my day</button>
     </form>
-    <details class="settings" id="settings"><summary aria-label="Board and sound settings"><span class="stxt">Board and sound</span></summary>
+    <details class="settings" id="settings"><summary aria-label="Board, sound, and Chesper Evolution settings" title="Settings (Board, sound, Chesper Evolution)"><span class="stxt">Board and sound</span></summary>
      <div class="tools"><button class="tb" id="themetgl" type="button" aria-pressed="true">Light mode</button><button class="tb" id="snd" type="button" aria-pressed="true">Sound on</button><button class="tb" id="cgvoice" type="button" aria-pressed="true">Chesper talks</button><div class="psets" id="ps" role="group" aria-label="Piece style"></div><div class="swatches" id="sw" role="group" aria-label="Board colors"></div><div class="cg-evo-box" id="cgevo" aria-label="Chesper Evolution"><div class="cg-evo-top"><span class="cg-evo-title"><i class="ev-ico" id="cgevo-ico"></i><span id="cgevo-name">Chesper: Baby</span></span><span class="cg-evo-meta" id="cgevo-meta">Peak 0 Elo</span></div><div class="cg-evo-prog"><div class="cg-evo-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cgevo-barwrap"><i id="cgevo-bar" style="width:0%"></i></div><span class="cg-evo-plbl" id="cgevo-plbl">0 / 800 to Squire</span></div><div class="cg-evo-row"><div class="cg-evo-seg" role="group" aria-label="Preview evolution stage"><button type="button" data-evo="auto" aria-pressed="true">Auto</button><button type="button" data-evo="baby" aria-pressed="false">Baby</button><button type="button" data-evo="squire" aria-pressed="false">Squire</button><button type="button" data-evo="knight" aria-pressed="false">Knight</button><button type="button" data-evo="elder" aria-pressed="false">Elder</button></div><button type="button" class="cg-lvl-btn" id="cgevo-test">Test Level-Up</button></div></div></div>
     </details>
    </div>
@@ -5196,8 +5196,9 @@ const Chesper = (() => {
     }
     if(G.cvFade < 1) G.cvFade = Math.min(1, G.cvFade + dt / 0.16);
     const spd = Math.hypot(G.vx, G.vy);
+    const _tp = G.evoPhys || EVO_INFO.baby;
     if(!rm){
-      const _tp = G.evoPhys || EVO_INFO.baby; G.tailPhase += dt * ((_tp.tailSpeed || 3.4) + Math.min(4.2, spd / 95));
+      G.tailPhase += dt * ((_tp.tailSpeed || 3.4) + Math.min(4.2, spd / 95));
       const targetLag = Math.max(-18, Math.min(18, -G.vx * (held ? 0.045 : 0.055) * Math.sign(G.fl || 1)));
       G.tailLag += (targetLag - G.tailLag) * Math.min(1, dt * 8.5);
     } else {
