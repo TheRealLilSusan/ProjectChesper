@@ -24,3 +24,5 @@ Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions 
 - `index.html` — Single-page app bundling the UI, custom logic, `chess.js` 0.10.3 (BSD-2-Clause), `Stockfish 10` asm.js (GPL-3), and embedded piece assets (including cburnett pieces by Colin M.L. Burnett, GPLv2+).
 - `voice/` — 340 MP3 voice clips for Chesper's contextual reactions.
 - `.nojekyll` — GitHub Pages configuration.
+
+- **Mascot:** 12 unique pixel-aligned transparent 256×256 WebP illustrated cloud-knight sprites (one dedicated sprite per expression), subtle translucency, frost-blue halo, auto-blink, speaking bounce, spring tilt/squash physics, and a pooled cloud trail.
