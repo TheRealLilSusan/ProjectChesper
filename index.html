@@ -403,10 +403,11 @@ details.runlog summary{cursor:pointer;font-weight:600;padding:8px 0}
 .settings summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-left:2px;transition:transform .15s}
 .settings[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .settings summary:hover{border-color:var(--bandsoft)}
-.settings .tools{position:absolute;z-index:40;top:calc(100% + 8px);right:0;margin:0;width:max-content;max-width:calc(100vw - 48px);background:var(--band);border:1px solid var(--bandline);border-radius:var(--r);padding:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+.settings .tools{position:absolute;z-index:40;top:calc(100% + 8px);right:0;margin:0;width:min(440px,calc(100vw - 32px));background:var(--band);border:1px solid var(--bandline);border-radius:var(--r);padding:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
 form input{border-radius:var(--r) 0 0 var(--r)}
 .btn{border-radius:0 var(--r) var(--r) 0}
 .tools .tb,.swatches button{border-radius:8px}
+.settings .tools .cg-evo-box{width:100%;max-width:none}
 /* compact header once someone has looked up a player, and on the other tabs */
 html.compact .hero{grid-template-columns:minmax(0,1fr);padding-top:18px;padding-bottom:18px}
 html.compact .heroboard,html.compact .hero p{display:none}
@@ -4843,7 +4844,7 @@ const Chesper = (() => {
     }
     if(G.bub && !G.off){
       G.bub.textContent = 'Chesper grew into ' + nm + ' Chesper!';
-      G.bub.classList.add('on');
+      G.bub.classList.add('on'); fitBub();
       clearTimeout(G.timer); G.timer = setTimeout(hideBub, 4200);
     }
   }
@@ -5411,7 +5412,8 @@ const Chesper = (() => {
     }
   }
   function hideBub(){ if(G.bub) G.bub.classList.remove('on'); }
-  function bubble(text, ms){ G.bub.textContent = text; G.bub.classList.add('on'); clearTimeout(G.timer); if(ms) G.timer = setTimeout(() => { hideBub(); if(!G.sleeping && !G.drag) setFace('idle'); }, ms); }
+  function fitBub(){ /* shortcut: fits the bubble when it appears; it can drift if Chesper glides while talking */ const b = G.bub; if(!b) return; b.style.marginLeft = ''; const r = b.getBoundingClientRect(), w = b.offsetWidth, W = document.documentElement.clientWidth; const flip = G.el && G.el.classList.contains('flip'); const L = flip ? r.right - w : r.left, R = L + w; const dx = R > W - 8 ? (W - 8) - R : (L < 8 ? 8 - L : 0); if(dx) b.style.marginLeft = dx + 'px'; }
+  function bubble(text, ms){ G.bub.textContent = text; G.bub.classList.add('on'); fitBub(); clearTimeout(G.timer); if(ms) G.timer = setTimeout(() => { hideBub(); if(!G.sleeping && !G.drag) setFace('idle'); }, ms); }
   function say(ki, ms, face, anim){
     if(!G.el || G.off) return;
     const [key, i] = ki, text = (L[key] || [])[i] || '';
@@ -6112,7 +6114,8 @@ function applyUiTheme(mode){
   if(bt){ bt.textContent = m === 'dark' ? 'Light mode' : 'Gothic dark'; bt.setAttribute('aria-pressed', String(m === 'dark')); }
 }
 applyUiTheme(store.get('ct:uitheme') || 'dark');
-if($('#themetgl')) $('#themetgl').onclick = () => applyUiTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+if($('#settings')) $('#settings').addEventListener('toggle', e => { const t = e.target.querySelector('.tools'); if(!t || !e.target.open) return; t.style.left = t.style.right = ''; const r = t.getBoundingClientRect(), W = document.documentElement.clientWidth; if(r.left < 8){ t.style.left = '0'; t.style.right = 'auto'; } else if(r.right > W - 8){ t.style.right = '0'; t.style.left = 'auto'; } });
+  if($('#themetgl')) $('#themetgl').onclick = () => applyUiTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 drawBoard($('#heroBoard'), 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', {arrows:[{uci:'h5f7',good:true}]});
 $('#f').addEventListener('submit', ev => {
   ev.preventDefault();
