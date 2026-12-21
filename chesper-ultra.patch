@@ -1,0 +1,332 @@
+--- a/index.html
++++ b/index.html
+@@ -675,20 +675,21 @@
+ html[data-theme="light"] .board{box-shadow:0 8px 22px rgba(18,21,31,.12)}
+ .cg{position:fixed;left:0;top:0;z-index:60;width:116px;pointer-events:none;will-change:transform}
+ .cg[hidden]{display:none}
+-.cg-hit{display:block;width:100%;padding:0;border:0;background:none;pointer-events:auto;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;border-radius:50%;transform:rotate(var(--tilt,0deg));will-change:transform}
++.cg-hit{display:block;width:100%;padding:0;border:0;background:none;pointer-events:auto;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;border-radius:50%;transform-style:preserve-3d;will-change:transform}
+ .cg.busy .cg-hit{pointer-events:none}
+ .cg.held .cg-hit{cursor:grabbing}
+ .cg-hit:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+ .cg-body{transform-origin:50% 78%;will-change:transform}
+-.cg-sprites{position:relative;display:block;width:100%;aspect-ratio:1/1;opacity:.88;transform-origin:50% 82%;transition:filter .35s ease,opacity .25s ease;filter:drop-shadow(0 6px 14px rgba(104,192,255,.38)) drop-shadow(0 0 22px rgba(96,176,255,.18));will-change:transform}
++.cg-sprites{position:relative;display:block;width:100%;aspect-ratio:1/1;opacity:.89;transform-origin:50% 78%;transform-style:preserve-3d;transition:opacity .25s ease;filter:drop-shadow(0 6px var(--gbr,14px) rgba(104,192,255,var(--ga,.38))) drop-shadow(0 0 22px rgba(96,176,255,.18)) brightness(var(--gb,1));will-change:transform,filter}
+ .cg.hov .cg-sprites{opacity:.96;filter:drop-shadow(0 7px 18px rgba(126,200,255,.52)) drop-shadow(0 0 26px rgba(96,176,255,.26)) brightness(1.04)}
+ .cg.held .cg-sprites{opacity:.95;filter:drop-shadow(0 12px 22px rgba(104,192,255,.46)) drop-shadow(0 0 28px rgba(96,176,255,.24))}
+ .cg-sp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;user-select:none;-webkit-user-drag:none;transition:opacity .16s ease}
+ .cg-body[data-face=idle] .sp-idle,.cg-body[data-face=happy] .sp-happy,.cg-body[data-face=star] .sp-star,.cg-body[data-face=love] .sp-love,.cg-body[data-face=sad] .sp-sad,.cg-body[data-face=shock] .sp-shock,.cg-body[data-face=sleep] .sp-sleep,.cg-body[data-face=think] .sp-think,.cg-body[data-face=smug] .sp-smug,.cg-body[data-face=laugh] .sp-laugh,.cg-body[data-face=wink] .sp-wink,.cg-body[data-face=determined] .sp-determined,.cg-body[data-face=cheer] .sp-cheer,.cg-body[data-face=think_chin] .sp-think_chin,.cg-body[data-face=wave] .sp-wave{opacity:1}
+ .cg-body.blink[data-face=idle] .sp-idle{opacity:0;transition:opacity .05s linear}
+ .cg-body.blink[data-face=idle] .sp-sleep{opacity:1;transition:opacity .05s linear}
+-.cg-shadow{width:48%;height:10px;margin:-10px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(60,152,238,.36),rgba(60,152,238,0));transform:scaleX(var(--sh,1));opacity:calc(var(--sh,1) - .22);will-change:transform,opacity}
+-.cg-bub{position:absolute;z-index:2;bottom:calc(100% + 2px);left:58%;min-width:max-content;max-width:215px;white-space:normal;background:var(--card);color:var(--ink);font:600 13.5px/1.3 Inter,system-ui,sans-serif;padding:7px 12px;border-radius:12px 12px 12px 3px;box-shadow:0 0 0 1px #7ec8ff,0 8px 20px rgba(0,0,0,.38);opacity:0;transform:translateY(6px) scale(.9);transform-origin:0 100%;transition:opacity .22s ease,transform .28s cubic-bezier(.3,1.55,.5,1);pointer-events:none}
++.cg-shadow{width:52%;height:11px;margin:-9px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(48,132,226,.44),rgba(48,132,226,.14) 58%,rgba(48,132,226,0));transform:scale(var(--sh,1),calc(var(--sh,1) * .92));opacity:var(--sho,.48);will-change:transform,opacity;transition:opacity .12s linear}
++.cg-bub{position:absolute;z-index:2;bottom:calc(100% + 4px);left:58%;min-width:max-content;max-width:220px;white-space:normal;background:rgba(13,16,25,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);font:600 13.5px/1.32 Inter,system-ui,sans-serif;padding:8px 13px;border-radius:13px 13px 13px 3px;box-shadow:0 0 0 1px rgba(126,200,255,.58),0 10px 26px rgba(0,0,0,.44);opacity:0;transform:translateY(7px) scale(.9);transform-origin:0 100%;transition:opacity .22s ease,transform .28s cubic-bezier(.26,1.45,.42,1),box-shadow .24s ease;pointer-events:none}
++.cg-bub.talk{box-shadow:0 0 0 1.2px rgba(152,216,255,.92),0 0 18px rgba(126,200,255,.32),0 10px 26px rgba(0,0,0,.48)}
+ .cg.flip .cg-bub{left:auto;right:58%;border-radius:16px 16px 4px 16px;transform-origin:100% 100%}
+ .cg-bub.on{opacity:1;transform:none}
+ .cg-body.a-hop{animation:cghop .72s cubic-bezier(.34,0,.24,1)}
+@@ -711,6 +712,12 @@
+ @keyframes cgpuff{0%{opacity:.78;transform:translate3d(var(--tx),var(--ty),0) scale(.55)}35%{opacity:.58;transform:translate3d(calc(var(--tx) + var(--dx)*.4),calc(var(--ty) - 4px),0) scale(.95)}100%{opacity:0;transform:translate3d(calc(var(--tx) + var(--dx)),calc(var(--ty) - 11px),0) scale(1.42)}}
+ .cg-aura{position:absolute;inset:-8%;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(126,200,255,.24) 0%,rgba(126,200,255,.08) 54%,rgba(126,200,255,0) 74%);box-shadow:0 0 18px rgba(126,200,255,.18);transition:opacity .4s ease;z-index:-1}
+ .cg-body[data-face=think] .cg-aura,.cg-body[data-face=think_chin] .cg-aura,.cg-body[data-face=determined] .cg-aura{opacity:1;animation:cgaura 2.4s ease-in-out infinite}
++.cg-body[data-face=cheer] .cg-aura,.cg-body[data-face=star] .cg-aura,.cg-body[data-face=love] .cg-aura{opacity:.95;background:radial-gradient(circle,rgba(242,204,112,.28) 0%,rgba(214,178,103,.10) 54%,rgba(214,178,103,0) 74%);box-shadow:0 0 22px rgba(242,204,112,.24);animation:cgaura 1.6s ease-in-out infinite}
++.cg-body[data-face=shock] .cg-aura,.cg-body[data-face=sad] .cg-aura{opacity:.85;background:radial-gradient(circle,rgba(255,112,126,.24) 0%,rgba(255,92,114,.08) 54%,rgba(255,92,114,0) 74%);box-shadow:0 0 18px rgba(255,112,126,.20);animation:cgaura 2.0s ease-in-out infinite}
++.cg-body[data-face=sleep] .cg-aura{opacity:.75;background:radial-gradient(circle,rgba(148,136,245,.20) 0%,rgba(110,122,225,.07) 54%,rgba(110,122,225,0) 74%);box-shadow:0 0 18px rgba(132,124,235,.16);animation:cgaura 3.4s ease-in-out infinite}
++.cg-trail.gold{background:radial-gradient(circle at 42% 38%,rgba(255,248,214,.94),rgba(242,204,112,.68) 55%,rgba(214,178,103,0))}
++.cg-trail.coral{background:radial-gradient(circle at 42% 38%,rgba(255,224,228,.9),rgba(255,124,138,.58) 55%,rgba(255,92,114,0))}
++
+ @keyframes cgaura{0%,100%{transform:scale(.96);opacity:.65}50%{transform:scale(1.06);opacity:1}}
+ .cg-motes{position:absolute;inset:-14%;pointer-events:none;z-index:1}
+ .cg-motes i{position:absolute;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle,#f4fbff 0%,#7ec8ff 65%,rgba(126,200,255,0) 100%);opacity:0;animation:cgmote 3.8s ease-in-out infinite}
+@@ -4641,7 +4648,10 @@
+     face:'idle', off:false, mute:false, sleeping:false, raf:0, timer:0, blinkAt:0, blinking:false,
+     px:-1, py:-1, drag:null, hold:0, pet:[], petAt:-1e9, hoverAt:-1e9, chatAt:0, audio:null, lastKey:{},
+     // Secondary squash & stretch spring state
+-    sq:{v:0, vv:0},
++    sq:{v:0, vv:0}, pop:{v:0, vv:0},
++    rot:{x:0, vx:0, y:0, vy:0, z:0, vz:0},
++    dragVx:0, dragVy:0, dragLastX:0, dragLastY:0, dragLastT:0,
++    arc:null, mood:'frost',
+     trail:[], trailIdx:0, trailAt:0, trailX:0, trailY:0,
+     ac:null, an:null, anBuf:null, srcNode:null, talkAmp:0,
+     peekAt:-1e9, peekX:-1, peekY:-1
+@@ -4665,8 +4675,10 @@
+     return [key, i];
+   }
+   const talking = () => !!(G.audio && !G.audio.paused && !G.audio.ended);
+-  function kick(_hatAng, _hatY, sqV){
++  function kick(ang, _hatY, sqV, popV){
+     G.sq.vv += (sqV || 0);
++    if(ang) G.rot.vz += ang * 1.4;
++    if(popV) G.pop.vv += popV;
+   }
+   function mount(){
+     if(G.el) return;
+@@ -4691,7 +4703,7 @@
+     for(const p of G.trail){ try{ p.remove(); }catch(_){} }
+     G.trail = []; G.trailIdx = 0;
+   }
+-  function burstPuffs(cx, cy, count){
++  function burstPuffs(cx, cy, count, tone){
+     if(reduce() || G.off || !G.el || document.hidden) return;
+     const n = count || 6, s = size();
+     if(cx == null){ cx = G.x + s*.5; cy = G.y + s*.78; }
+@@ -4704,15 +4716,17 @@
+         } else { p = G.trail[G.trailIdx % TRAIL_MAX]; }
+       }
+       G.trailIdx = (G.trailIdx + 1) % TRAIL_MAX;
+-      const ang = (Math.PI * 2 * i / n) + (Math.random() - .5) * .45;
+-      const dist = 16 + Math.random() * 18;
++      const ang = (Math.PI * 2 * i / n) + (Math.random() - .5) * .42;
++      const dist = 18 + Math.random() * 20;
+       const sz = (s < 90 ? 8 : 11) + Math.random() * 7;
+       p.style.width = p.style.height = sz.toFixed(1) + 'px';
+       p.style.setProperty('--tx', (cx - sz/2).toFixed(1) + 'px');
+       p.style.setProperty('--ty', (cy - sz/2).toFixed(1) + 'px');
+       p.style.setProperty('--bx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+       p.style.setProperty('--by', (Math.sin(ang) * dist * .62 - 6).toFixed(1) + 'px');
+-      p.classList.remove('go', 'burst'); void p.offsetWidth; p.classList.add('burst');
++      p.classList.remove('go', 'burst', 'gold', 'coral');
++      if(tone === 'gold' || tone === 'coral') p.classList.add(tone);
++      void p.offsetWidth; p.classList.add('burst');
+     }
+   }
+   function peek(boardEl, sq){
+@@ -4727,9 +4741,11 @@
+   }
+   function spawnPuff(t, sp){
+     if(reduce() || G.off || !G.el || document.hidden) return;
+-    if(t - G.trailAt < (sp > 200 ? 75 : 135)) return;
+-    const s = size(), tx = G.x + (G.fl < 0 ? s*.68 : s*.32), ty = G.y + s*.76;
+-    if(G.trailAt && Math.hypot(tx - G.trailX, ty - G.trailY) < 14) return;
++    const minDt = sp > 320 ? 44 : sp > 140 ? 78 : 155;
++    if(t - G.trailAt < minDt) return;
++    const s = size(), tx = G.x + (G.fl < 0 ? s*.66 : s*.34), ty = G.y + s*.76;
++    const minDist = sp > 240 ? 8 : 14;
++    if(G.trailAt && Math.hypot(tx - G.trailX, ty - G.trailY) < minDist) return;
+     G.trailAt = t; G.trailX = tx; G.trailY = ty;
+     let p = G.trail[G.trailIdx];
+     if(!p){
+@@ -4741,13 +4757,16 @@
+       }
+     }
+     G.trailIdx = (G.trailIdx + 1) % TRAIL_MAX;
+-    const sz = (s < 90 ? 9 : 13) + Math.random()*(s < 90 ? 7 : 10);
+-    const dx = (-G.vx*.04 + (Math.random() - .5)*10).toFixed(1);
++    const boost = Math.min(1, sp / 420);
++    const sz = (s < 90 ? 8 : 10) + boost * (s < 90 ? 9 : 13) + Math.random()*5;
++    const dx = (-G.vx*.055 + (Math.random() - .5)*(10 + boost*10)).toFixed(1);
+     p.style.width = p.style.height = sz.toFixed(1)+'px';
+     p.style.setProperty('--tx', (tx - sz/2).toFixed(1)+'px');
+     p.style.setProperty('--ty', (ty - sz/2).toFixed(1)+'px');
+     p.style.setProperty('--dx', dx+'px');
+-    p.classList.remove('go', 'burst'); void p.offsetWidth; p.classList.add('go');
++    p.classList.remove('go', 'burst', 'gold', 'coral');
++    if(G.face === 'cheer' || G.face === 'star') p.classList.add('gold');
++    void p.offsetWidth; p.classList.add('go');
+   }
+   function apply(){
+     G.el.hidden = G.off; cancelAnimationFrame(G.raf); stopVoice();
+@@ -4820,9 +4839,21 @@
+     h.addEventListener('pointermove', e => {
+       const d = G.drag;
+       if(d && d.id === e.pointerId){
++        const nowT = performance.now();
+         const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+-        if(!d.moved && Math.hypot(dx, dy) > 7){ d.moved = true; G.el.classList.add('held'); kick(45, -35, -1.2); react('drag'); }
+-        if(d.moved){ const s = size(); G.tx = Math.max(4, Math.min(innerWidth - s - 4, d.ox + dx)); G.ty = Math.max(4, Math.min(innerHeight - s - 20, d.oy + dy)); }
++        if(!d.moved && Math.hypot(dx, dy) > 7){
++          d.moved = true; G.el.classList.add('held');
++          G.dragLastX = e.clientX; G.dragLastY = e.clientY; G.dragLastT = nowT;
++          G.dragVx = G.dragVy = 0;
++          kick(42, -30, -1.1, .9); react('drag');
++        }
++        if(d.moved){
++          const ddt = Math.max(8, nowT - (G.dragLastT || nowT)) / 1000;
++          G.dragVx += (((e.clientX - G.dragLastX) / ddt) - G.dragVx) * .45;
++          G.dragVy += (((e.clientY - G.dragLastY) / ddt) - G.dragVy) * .45;
++          G.dragLastX = e.clientX; G.dragLastY = e.clientY; G.dragLastT = nowT;
++          const s = size(); G.tx = Math.max(4, Math.min(innerWidth - s - 4, d.ox + dx)); G.ty = Math.max(4, Math.min(innerHeight - s - 20, d.oy + dy));
++        }
+         return;
+       }
+       /* petting: rubbing back and forth over him */
+@@ -4833,7 +4864,7 @@
+     const end = e => {
+       const d = G.drag; if(!d || d.id !== e.pointerId) return;
+       G.drag = null; G.el.classList.remove('held');
+-      if(d.moved){ G.next = performance.now() + 9000; kick(-38, 42, -1.4); react('drop'); } else { kick(50, -28, 1.1); react('poke'); }
++      if(d.moved){ G.next = performance.now() + 9000; const cap = 680; G.vx = Math.max(-cap, Math.min(cap, G.dragVx * .62)); G.vy = Math.max(-cap, Math.min(cap, G.dragVy * .62)); kick(-32, 36, -1.2, .85); burstPuffs(null, null, 5); react('drop'); } else { kick(44, -24, 1.1, 1.4); react('poke'); }
+     };
+     h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+     h.addEventListener('pointerenter', e => { if(e.pointerType !== 'mouse' || busy() || G.drag) return; G.el.classList.add('hov'); kick(18, -14, .5); const now = performance.now(); if(now - G.hoverAt > 25000){ G.hoverAt = now; react('hover'); } });
+@@ -4876,16 +4907,30 @@
+       if(held) G.placed = true;
+     }
+     const ayBody = (G.vy - (G.prevVy || 0)) / dt; G.prevVy = G.vy;
+-    const per = G.sleeping ? 2.8 : 2.2, ph = ts*2*Math.PI/per;
+-    const bob = rm || held || G.puppet ? 0 : Math.sin(ph) * (G.sleeping ? 3 : 5.8);
+-    // Secondary squash & stretch spring driven by vertical acceleration + gentle breathing
+-    const sqTarget = rm ? 0 : Math.max(-.12, Math.min(.12, -G.vy/2400)) + (held ? .035 : 0);
+-    G.sq.vv += (65*(sqTarget - G.sq.v) - 10*G.sq.vv) * dt;
++    const per = G.sleeping ? 3.2 : 2.35, ph = ts*2*Math.PI/per;
++    /* 1. Smooth figure-8 (Lissajous) idle glide */
++    const glideOn = !(rm || held || G.puppet);
++    const gAmp = G.sleeping ? .42 : 1;
++    const idleX = glideOn ? (Math.sin(ts*.86)*5.0 + Math.sin(ts*1.69)*1.3)*gAmp : 0;
++    const bob   = glideOn ? (Math.sin(ts*1.72 + .35)*6.2 + Math.cos(ts*.86)*1.5)*gAmp : 0;
++    const idleRoll = glideOn ? Math.sin(ts*.86 + .8)*2.3*gAmp : 0;
++    /* Parabolic lift arc during Play Chesper piece-carry flight */
++    let arcLift = 0;
++    if(G.arc){
++      const p = Math.min(1, (t - G.arc.t0) / G.arc.dur);
++      arcLift = -Math.sin(Math.PI * p) * G.arc.h;
++      if(p >= 1) G.arc = null;
++    }
++    /* 2. Organic out-of-phase breathing + momentum squash & stretch spring */
++    const breath = rm ? 0 : Math.sin(ph - .95) * (G.sleeping ? .018 : .026);
++    const sqTarget = rm ? 0 : Math.max(-.14, Math.min(.14, -G.vy/2100 - ayBody/19000)) + (held ? .04 : 0);
++    G.sq.vv += (72*(sqTarget - G.sq.v) - 9.5*G.sq.vv) * dt;
+     G.sq.v += G.sq.vv * dt;
+-    const st = 1 + (rm ? 0 : Math.cos(ph)*.022) + G.sq.v;
+-    const lean = Math.max(-1, Math.min(1, -G.vx/(held ? 460 : 145)));
+-    const tilt = Math.max(-16, Math.min(16, G.vx/(held ? 26 : 15)));
+-    const want = held ? G.fl : G.x > innerWidth/2 ? -1 : 1; G.fl += (want - G.fl) * Math.min(1, dt*3.4);
++    /* Elastic micro-pop spring on expression swaps */
++    G.pop.vv += (145*(0 - G.pop.v) - 12*G.pop.vv) * dt;
++    G.pop.v += G.pop.vv * dt;
++    const popS = Math.max(.88, Math.min(1.16, 1 + G.pop.v * .072));
++    const st = Math.max(.84, Math.min(1.22, 1 + breath + G.sq.v));
+     const fid = G.fid && t - G.fid.t0 < G.fid.dur ? G.fid : null, fc = G.face;
+     /* small idle fidgets now and then */
+     if(!G.fidAt) G.fidAt = t + 8500;
+@@ -4894,36 +4939,59 @@
+       if(!rm && !b && !held && !G.puppet && !G.sleeping && fc === 'idle' && !G.bub.classList.contains('on')){
+         const ty = ['wave', 'stretch', 'twirl', 'wave'][Math.floor(Math.random()*4)];
+         G.fid = {type: ty, t0: t, dur: ty === 'stretch' ? 950 : 1200};
+-        if(ty === 'twirl'){ kick(55, -24, 1.0); G.body.classList.remove('a-hop','a-spin','a-shake','a-droop','a-wiggle'); void G.body.offsetWidth; G.body.classList.add('a-spin'); }
++        if(ty === 'twirl'){ kick(52, -24, 1.0, 1.1); G.body.classList.remove('a-hop','a-spin','a-shake','a-droop','a-wiggle'); void G.body.offsetWidth; G.body.classList.add('a-spin'); }
+         else if(ty === 'wave'){ G.body.classList.remove('a-hop','a-spin','a-shake','a-droop','a-wiggle'); void G.body.offsetWidth; G.body.classList.add('a-wiggle'); }
+       }
+     }
+-    if(fid && fid.type === 'stretch'){ const q = Math.sin(Math.PI*(t - fid.t0)/fid.dur); st2 = 1 + q*.075; } else st2 = 1;
+-    /* board-aware move peek blended smoothly back to pointer tracking */
+-    let ex = 0, lookX = G.px, lookY = G.py;
++    if(fid && fid.type === 'stretch'){ const q = Math.sin(Math.PI*(t - fid.t0)/fid.dur); st2 = 1 + q*.078; } else st2 = 1;
++    /* 3. Board-aware move peek blended smoothly back to pointer tracking */
++    let lookX = G.px, lookY = G.py;
+     const peekAge = t - (G.peekAt || -1e9);
+     if(peekAge >= 0 && peekAge < 1800 && G.peekX >= 0){
+       const w = peekAge < 900 ? 1 : Math.max(0, 1 - (peekAge - 900)/900);
+       lookX = lookX >= 0 ? lookX + (G.peekX - lookX)*w : G.peekX;
+       lookY = lookY >= 0 ? lookY + (G.peekY - lookY)*w : G.peekY;
+     }
++    let aimYaw = 0, aimPitch = 0;
+     if(!rm && !held && !G.puppet && lookX >= 0 && G.spritesEl){
+       const r = G.spritesEl.getBoundingClientRect(), cx = r.left + r.width*.5, cy = r.top + r.height*.48;
+-      const dx = (lookX - cx) * (G.fl < 0 ? -1 : 1), dy = lookY - cy, dd = Math.hypot(dx, dy) || 1;
+-      ex = (dx/dd) * Math.min(1, dd/240) * 4.6;
+-    }
+-    G.ex = (G.ex||0) + (ex - (G.ex||0)) * Math.min(1, dt*8.0);
+-    /* audio-synced RMS talking bounce (with safe timer fallback) */
++      const dx = lookX - cx, dy = lookY - cy, dd = Math.hypot(dx, dy) || 1;
++      const k = Math.min(1, dd / 260);
++      aimYaw = (dx / dd) * 16 * k;
++      aimPitch = -(dy / dd) * 11 * k;
++    }
++    /* Smooth 2.5D turn toward facing side + pointer/peek + velocity vector */
++    const want = held ? G.fl : G.x > innerWidth/2 ? -1 : 1; G.fl += (want - G.fl) * Math.min(1, dt*3.6);
++    const velYaw = Math.max(-22, Math.min(22, G.vx / (held ? 22 : 13)));
++    const velPitch = Math.max(-14, Math.min(14, -G.vy / (held ? 38 : 22)));
++    const tRotY = rm ? 0 : (velYaw + (held || G.puppet ? 0 : aimYaw));
++    const tRotX = rm ? 0 : (velPitch + (held || G.puppet ? 0 : aimPitch));
++    const tRotZ = rm ? 0 : Math.max(-18, Math.min(18, G.vx / (held ? 24 : 15) + idleRoll));
++    G.rot.vy += (58*(tRotY - G.rot.y) - 10.5*G.rot.vy) * dt; G.rot.y += G.rot.vy * dt;
++    G.rot.vx += (56*(tRotX - G.rot.x) - 10.5*G.rot.vx) * dt; G.rot.x += G.rot.vx * dt;
++    G.rot.vz += (64*(tRotZ - G.rot.z) - 10.0*G.rot.vz) * dt; G.rot.z += G.rot.vz * dt;
++    /* 4. Live audio-reactive RMS bounce, lift & frost-blue glow */
+     const tk = !rm && talking();
+     const amp = tk ? voiceAmp(ts) : 0;
+-    const talkB = amp * .072;
+-    const talkY = -amp * 4.6;
++    const talkB = amp * .068;
++    const talkY = -amp * 4.8;
++    if(G.bub) G.bub.classList.toggle('talk', tk && amp > .08);
+     if(G.spritesEl){
+-      G.spritesEl.style.transform = 'scale('+(Math.sign(G.fl)*Math.max(.15, Math.abs(G.fl))/st/Math.sqrt(st2)*(1-talkB*.35)).toFixed(3)+','+(st*st2*(1+talkB)).toFixed(3)+')';
+-    }
+-    G.el.style.transform = 'translate3d('+G.x.toFixed(1)+'px,'+(G.y + bob + talkY).toFixed(1)+'px,0)';
+-    G.el.style.setProperty('--tilt', (tilt + (held || G.puppet ? 0 : (G.ex||0)*(G.fl < 0 ? -1 : 1))).toFixed(1)+'deg');
+-    G.el.style.setProperty('--sh', (1 - bob/15).toFixed(3));
++      const sx = (Math.sign(G.fl)*Math.max(.18, Math.abs(G.fl)) / Math.sqrt(st*st2) * (1 - talkB*.32) * popS).toFixed(3);
++      const sy = (st * st2 * (1 + talkB) * popS).toFixed(3);
++      G.spritesEl.style.transform = 'perspective(600px) rotateX('+G.rot.x.toFixed(2)+'deg) rotateY('+G.rot.y.toFixed(2)+'deg) rotateZ('+G.rot.z.toFixed(2)+'deg) scale('+sx+','+sy+')';
++      G.spritesEl.style.setProperty('--gb', (1 + amp * .14).toFixed(3));
++      G.spritesEl.style.setProperty('--ga', (.38 + amp * .28).toFixed(3));
++      G.spritesEl.style.setProperty('--gbr', (14 + amp * 12).toFixed(1)+'px');
++    }
++    const drawX = G.x + idleX, drawY = G.y + bob + arcLift + talkY;
++    G.el.style.transform = 'translate3d('+drawX.toFixed(1)+'px,'+drawY.toFixed(1)+'px,0)';
++    /* 5. Dynamic floating shadow: shrinks/softens higher up, widens/darkens on dips/landings */
++    const lift = -(bob + arcLift + talkY);
++    const shScale = Math.max(.54, Math.min(1.18, 1 - lift / 46));
++    const shOp = Math.max(.18, Math.min(.72, .50 - lift / 68));
++    G.el.style.setProperty('--sh', shScale.toFixed(3));
++    G.el.style.setProperty('--sho', shOp.toFixed(3));
+     G.el.classList.toggle('flip', G.fl < 0);
+     G.el.classList.toggle('busy', !!b || !!G.puppet || !!(typeof VS!=='undefined' && VS.on && curTab==='vs'));
+     if(G.carryEl){ const cs = G.carrySize; G.carryEl.style.transform = 'translate3d('+(G.x + s*.5 - cs/2).toFixed(1)+'px,'+(G.y + s*.74 - cs*.35).toFixed(1)+'px,0)'; }
+@@ -4943,7 +5011,16 @@
+     if(!G.sleeping && t - G.act > 70000 && !b){ G.sleeping = true; setFace('sleep'); bubble(L.sleep[0], 0); voice('sleep', 0); G.next = 0; }
+   }
+   function wake(){ G.act = performance.now(); if(G.sleeping){ G.sleeping = false; setFace('idle'); hideBub(); kick(16, -12, .5); } }
+-  function setFace(f){ G.face = f; if(G.body){ G.body.dataset.face = f; G.body.classList.toggle('blush', /happy|love|laugh|wink|star/.test(f)); } }
++  function setFace(f){
++    const prev = G.face;
++    G.face = f;
++    if(G.body){ G.body.dataset.face = f; G.body.classList.toggle('blush', /happy|love|laugh|wink|star|cheer/.test(f)); }
++    if(f !== prev && !reduce()){
++      G.pop.vv += (f === 'shock' ? 2.2 : f === 'cheer' || f === 'star' ? 1.85 : 1.35);
++      if(f === 'cheer' || f === 'star' || f === 'love') burstPuffs(null, null, 6, 'gold');
++      else if(f === 'shock') burstPuffs(null, null, 5, 'coral');
++    }
++  }
+   function hideBub(){ if(G.bub) G.bub.classList.remove('on'); }
+   function bubble(text, ms){ G.bub.textContent = text; G.bub.classList.add('on'); clearTimeout(G.timer); if(ms) G.timer = setTimeout(() => { hideBub(); if(!G.sleeping && !G.drag) setFace('idle'); }, ms); }
+   function say(ki, ms, face, anim){
+@@ -5020,17 +5097,21 @@
+       G.puppet = true; G.act = performance.now(); G.sleeping = false; hideBub(); setFace('think_chin'); if(!reduce()){ G.body.classList.remove('a-ant'); void G.body.offsetWidth; G.body.classList.add('a-ant'); }
+       aim(rf);
+       near(1600).then(async () => {
+-        setFace('happy'); kick(18, -12, .45);
++        setFace('happy'); kick(22, -16, -.95, 1.25);
+         const c = document.createElement('div'); c.className = 'cg-carry';
+         G.carrySize = rf.width; c.style.width = c.style.height = rf.width+'px';
+         c.style.backgroundImage = getComputedStyle(pieceEl).backgroundImage;
+         document.body.appendChild(c); G.carryEl = c; pieceEl.style.opacity = '0';
+-        await new Promise(r => setTimeout(r, 180));
++        await new Promise(r => setTimeout(r, 145));
++        const dSq = Math.hypot((rt.left - rf.left), (rt.top - rf.top));
++        G.arc = {t0: performance.now(), dur: Math.max(420, Math.min(820, 320 + dSq * .75)), h: Math.min(54, 18 + dSq * .09)};
+         aim(rt);
+         await near(1800);
+-        await new Promise(r => setTimeout(r, 120));
+-        c.remove(); G.carryEl = null; burstPuffs(rt.left + rt.width/2, rt.top + rt.height/2, 7);
+-        setTimeout(() => { G.puppet = false; G.next = 0; if(!G.sleeping) setFace('idle'); }, 350);
++        G.arc = null;
++        kick(-18, 22, -1.1, .9);
++        await new Promise(r => setTimeout(r, 95));
++        c.remove(); G.carryEl = null; burstPuffs(rt.left + rt.width/2, rt.top + rt.height/2, 8);
++        setTimeout(() => { G.puppet = false; G.next = 0; if(!G.sleeping) setFace('idle'); }, 340);
+         res(true);
+       });
+     });
+--- a/README.md
++++ b/README.md
+@@ -25,4 +25,4 @@
+ - `voice/` — 340 MP3 voice clips for Chesper's contextual reactions.
+ - `.nojekyll` — GitHub Pages configuration.
+ 
+-- **Mascot:** 15 unique pixel-aligned transparent 256×256 WebP illustrated cloud-knight sprites (all 12 expressions + `cheer`, `think_chin`, and `wave` poses) with Web Audio RMS audio-synced talking bounce (safe fallback), anticipation dips, velocity-based drag lean, radial frost-blue landing cloud bursts, ambient sparkle motes, pulsing thinking aura, floating `Z` sleep particles, auto-blink, and board-aware move peeks.
++- **Mascot:** 15 unique pixel-aligned transparent 256×256 WebP illustrated cloud-knight sprites driven by Lissajous figure-8 idle glide, spring-interpolated 2.5D perspective turns/pitch/bank (`rotateX`/`rotateY`/`rotateZ`), volume-preserving breathing and momentum squash-and-stretch, elastic expression-swap pops, sling/inertia drag with speed-scaled cloud ribbon trails, curved parabolic piece-carry swoops, Web Audio RMS audio-synced glow/lift/bounce (with safe fallback), dynamic ground shadow, mood-shifted auras/bursts (frost/gold/coral/violet), and a gothic frosted-glass speech bubble.

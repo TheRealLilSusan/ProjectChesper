@@ -25,4 +25,4 @@ Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions 
 - `voice/` — 340 MP3 voice clips for Chesper's contextual reactions.
 - `.nojekyll` — GitHub Pages configuration.
 
-- **Mascot:** 12 unique pixel-aligned transparent 256×256 WebP illustrated cloud-knight sprites (one dedicated sprite per expression), subtle translucency, frost-blue halo, auto-blink, speaking bounce, spring tilt/squash physics, and a pooled cloud trail.
+- **Mascot:** 15 unique pixel-aligned transparent 256×256 WebP illustrated cloud-knight sprites driven by Lissajous figure-8 idle glide, spring-interpolated 2.5D perspective turns/pitch/bank (`rotateX`/`rotateY`/`rotateZ`), volume-preserving breathing and momentum squash-and-stretch, elastic expression-swap pops, sling/inertia drag with speed-scaled cloud ribbon trails, curved parabolic piece-carry swoops, Web Audio RMS audio-synced glow/lift/bounce (with safe fallback), dynamic ground shadow, mood-shifted auras/bursts (frost/gold/coral/violet), and a gothic frosted-glass speech bubble.
