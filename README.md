@@ -35,3 +35,11 @@ Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions 
 ### Physical Drag-Carry Update
 - **4-stage piece drag in Play Chesper:** Chesper swoops to the source square, grabs & lifts a floating `.vs-carried` clone matching your active piece set (`Staunty`, `Merida`, `Classic`) with a board contact shadow and pickup puff burst, flies along a parabolic arc with live RAF-synced **pendulum swing** and telekinetic frost-blue glow, then drops with a cushioned settle (`1.16 → 0.94 → 1.0`) and landing burst.
 - **Safe cancellation & reduced motion:** Starting a new game, undoing, resigning, switching tabs, or hiding Chesper immediately cancels any active carry and restores hidden board pieces cleanly (`prefers-reduced-motion` moves instantly).
+
+### Tail Sway Visibility Fix
+- Overscan `296×256` `<canvas>` (`left:-8%; width:116%`) so the sprite renders full-size with zero clipping while swaying.
+- Boosted progressive tail wave (`splitFrac = 0.62`, `tn^1.45` ramp, `13–20` canvas px amplitude ≈ `5–6px` visible idle wave on `116px` desktop / `4px` on `82px` mobile, plus stronger drag lag) and synchronous `img.complete` readiness check.
+
+### Instant Move-Grade Badge Timing Fix
+- Play Chesper now evaluates player moves at fast depth `9` and immediately renders the spooky move-grade badge + `vsfeed` tag the instant your move is graded (before Chesper thinks, flies over, or replies).
+- Your badge stays **steady** on your destination square through Chesper's reply move and redraws, clearing/moving only on your next move, new game, takeback, or replay step.
