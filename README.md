@@ -54,3 +54,7 @@ Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions 
 ### Fluid Ghost Motion
 - Per-pixel ghost warp: the solid core (face, chest, hat) stays still while the thin cloud wisps on his shoulders, arms and edges ripple and flow, and his tail streams with a traveling wave.
 - A faint blurred afterimage trails him while he moves, and his translucency gently shimmers. Celebration twirls are a sideways pirouette (no upside-down flips). `prefers-reduced-motion` draws him still.
+
+### Age-Based Voice & Movement
+- Each stage plays the same Gentle voice clips at its own pitch and pace (Baby higher and quicker, Knight lower, Elder lowest and slowest), switching as soon as the stage changes in Settings.
+- Movement by age: Baby zips all over the screen, Squire is lively, Knight moves steadily, Elder drifts slowly and mostly stays put. Wisps billow outward more strongly on the older, bigger forms.
