@@ -756,7 +756,7 @@ html[data-theme="light"] .cg-evo-meta .gain,html[data-theme="light"] .cg-lvl-btn
 .cg-body.a-droop{animation:cgdroop 1.5s cubic-bezier(.45,0,.3,1)}
 .cg-body.a-wiggle{animation:cgwig .96s cubic-bezier(.42,0,.28,1)}
 @keyframes cghop{16%{transform:translateY(3px) scale(1.08,.91)}44%{transform:translateY(-22px) scale(.94,1.08)}74%{transform:translateY(2px) scale(1.04,.96)}}
-@keyframes cgspin{14%{transform:translateY(3px) scale(1.06,.92)}54%{transform:translateY(-18px) rotate(195deg) scale(1.06)}to{transform:rotate(360deg)}}
+@keyframes cgspin{14%{transform:translateY(3px) scale(1.06,.92)}54%{transform:translateY(-14px) rotateY(180deg) scale(1.05)}to{transform:rotateY(360deg)}}
 @keyframes cgshake{18%{transform:translateX(-7px) rotate(-8deg)}42%{transform:translateX(6px) rotate(6deg)}68%{transform:translateX(-3px) rotate(-3deg)}}
 @keyframes cgdroop{35%,65%{transform:translateY(10px) scale(1.05,.92)}}
 @keyframes cgwig{24%{transform:rotate(-9deg)}58%{transform:rotate(7deg)}84%{transform:rotate(-2.5deg)}}
@@ -5183,29 +5183,77 @@ const Chesper = (() => {
     G.tx = best.x; G.ty = best.y;
   }
   /* Fluid progressive tail wave: top 65% rigid, bottom 35% quadratic sine wave + velocity lag */
+  /* Per-pixel ghost warp: the solid core (face, chest) stays put, while thin cloud wisps
+     (shoulder/arm wisps, edges) ripple and flow, and the tail streams with a traveling wave. */
+  function warpData(img){
+    G.warpCache = G.warpCache || new Map();
+    let c = G.warpCache.get(img);
+    if(c) return c;
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+    const ox = oc.getContext('2d'); ox.drawImage(img, 0, 0);
+    let src; try{ src = ox.getImageData(0, 0, W, H); }catch(_){ return null; }
+    const n = W * H, al = new Float32Array(n), tmp = new Float32Array(n), wgt = new Float32Array(n), R = Math.round(W / 14);
+    for(let i = 0; i < n; i++) al[i] = src.data[i*4+3] / 255;
+    const blur = (inp, out, horiz) => {
+      for(let o = 0; o < (horiz ? H : W); o++){
+        let acc = 0; const len = horiz ? W : H, at = k => horiz ? o*W + k : k*W + o;
+        for(let k = -R; k <= R; k++) acc += inp[at(Math.max(0, Math.min(len-1, k)))];
+        for(let k = 0; k < len; k++){
+          out[at(k)] = acc / (2*R+1);
+          acc += inp[at(Math.min(len-1, k+R+1))] - inp[at(Math.max(0, k-R))];
+        }
+      }
+    };
+    blur(al, tmp, true); blur(tmp, wgt, false);
+    for(let y = 0; y < H; y++){
+      const tn = y / H, top = Math.max(0, Math.min(1, (tn - 0.2) / 0.12));
+      for(let x = 0; x < W; x++){ const i = y*W + x; const core = wgt[i]; wgt[i] = Math.pow(Math.max(0, Math.min(1, (0.8 - core) / 0.55)), 1.15) * top; }
+    }
+    const out = document.createElement('canvas'); out.width = W; out.height = H;
+    const octx = out.getContext('2d'), dst = octx.createImageData(W, H);
+    c = {W, H, s32: new Uint32Array(src.data.buffer), wgt, out, octx, dst, d32: new Uint32Array(dst.data.buffer)};
+    G.warpCache.set(img, c);
+    return c;
+  }
+  function warpFrame(img, phase, amp, lag, h2, wispAmp){
+    const c = warpData(img); if(!c) return null;
+    const {W, H, s32, wgt, d32} = c, split = 0.6, k = W / 256;
+    for(let y = 0; y < H; y++){
+      const tn = y / H, tt = tn > split ? Math.pow((tn - split) / (1 - split), 1.45) : 0;
+      const tailDx = (amp * 0.9 * (Math.sin(phase - tn * 3.2) + h2 * Math.sin(phase * 1.9 - tn * 4.8)) + lag) * tt * k;
+      const rowS = Math.sin(phase * 1.15 + tn * 9.0), rowC = Math.cos(phase * 0.9 + tn * 6.5);
+      for(let x = 0; x < W; x++){
+        const i = y*W + x, wv = wgt[i], xn = x / W;
+        const dx = tailDx + wv * wispAmp * k * (rowS + 0.6 * Math.sin(phase * 1.7 + xn * 7.0 + tn * 4.0));
+        const dy = wv * wispAmp * 0.7 * k * (rowC + 0.5 * Math.cos(phase * 1.3 + xn * 8.0));
+        const fx = x - dx, fy = y - dy, x0 = Math.floor(fx), y0 = Math.floor(fy);
+        if(x0 < 0 || y0 < 0 || x0 >= W - 1 || y0 >= H - 1){ d32[i] = 0; continue; }
+        const ax = fx - x0, ay = fy - y0, j = y0*W + x0;
+        const p00 = s32[j], p10 = s32[j+1], p01 = s32[j+W], p11 = s32[j+W+1];
+        const w00 = (1-ax)*(1-ay), w10 = ax*(1-ay), w01 = (1-ax)*ay, w11 = ax*ay;
+        let o = 0;
+        for(let sh = 0; sh < 32; sh += 8) o |= ((((p00>>>sh)&255)*w00 + ((p10>>>sh)&255)*w10 + ((p01>>>sh)&255)*w01 + ((p11>>>sh)&255)*w11 + .5) & 255) << sh;
+        d32[i] = o >>> 0;
+      }
+    }
+    c.octx.putImageData(c.dst, 0, 0);
+    return c.out;
+  }
   function drawSwayFrame(ctx, img, w, h, phase, amp, lag, alpha, h2){ h2 = h2 || 0;
     if(!img || !img.complete || !img.naturalWidth) return;
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    const dw = h, dh = h, padX = (w - dw) * 0.5, sliceH = 2;
+    const dw = h, padX = (w - dw) * 0.5;
+    const wisp = G.wispAmp == null ? 4.2 : G.wispAmp;
+    const fr = amp || wisp ? warpFrame(img, phase, amp, lag, h2, wisp) : null;
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    /* Whole-body smoke/jelly motion: head barely moves, body undulates, tail streams.
-       Each 2px strip gets a traveling sine sway, a slow drift wave and a breathing width ripple. */
-    for(let dy = 0; dy < dh; dy += sliceH){
-      const ch = Math.min(sliceH, dh - dy), tn = dy / dh;
-      const inf = 0.14 + 0.86 * Math.pow(Math.max(0, (tn - 0.22) / 0.78), 1.4);
-      const wave = Math.sin(phase - tn * 3.4) + h2 * Math.sin(phase * 1.9 - tn * 5.2) + 0.35 * Math.sin(phase * 0.53 + tn * 2.1);
-      const dx = amp * inf * wave * 0.9 + lag * inf;
-      const sx = 1 + 0.032 * Math.sin(phase * 0.72 - tn * 6.2) * (0.35 + tn);
-      const sw = dw * sx;
-      ctx.drawImage(img, 0, tn * ih, iw, Math.max(1, (ch / dh) * ih), padX + dx - (sw - dw) / 2, dy, sw, ch + 0.5);
-    }
+    ctx.drawImage(fr || img, padX, 0, dw, h);
   }
   function drawWisps(ctx, w, h, dt, ts, rm, spd){
     G.wisps = G.wisps || [];
     if(!rm){
-      G.wispAcc = (G.wispAcc || 0) + dt * (2.2 + Math.min(7, spd / 60));
+      G.wispAcc = (G.wispAcc || 0) + dt * (1.2 + Math.min(4, spd / 90));
       while(G.wispAcc > 1){ G.wispAcc -= 1;
-        G.wisps.push({x: w * (0.36 + Math.random() * 0.28) - (G.tailLag || 0) * 0.6, y: h * (0.78 + Math.random() * 0.18), r: 3 + Math.random() * 5, vx: (Math.random() - 0.5) * 14 - (G.vx || 0) * 0.02 * Math.sign(G.fl || 1), vy: -(10 + Math.random() * 16), life: 0, max: 1.4 + Math.random() * 1.2});
+        G.wisps.push({x: w * (0.36 + Math.random() * 0.28) - (G.tailLag || 0) * 0.6, y: h * (0.78 + Math.random() * 0.18), r: 2 + Math.random() * 3, vx: (Math.random() - 0.5) * 14 - (G.vx || 0) * 0.02 * Math.sign(G.fl || 1), vy: -(10 + Math.random() * 16), life: 0, max: 1.4 + Math.random() * 1.2});
       }
     }
     if(G.wisps.length > 40) G.wisps.splice(0, G.wisps.length - 40);
@@ -5213,9 +5261,9 @@ const Chesper = (() => {
     G.wisps = G.wisps.filter(p => {
       p.life += dt; if(p.life > p.max) return false;
       p.x += (p.vx + Math.sin(ts * 2.3 + p.r) * 6) * dt; p.y += p.vy * dt; p.r += dt * 2.2;
-      const k = p.life / p.max, a = Math.sin(Math.PI * k) * 0.32;
+      const k = p.life / p.max, a = Math.sin(Math.PI * k) * 0.2;
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-      g.addColorStop(0, 'rgba(214,240,255,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(150,210,255,0)');
+      g.addColorStop(0, 'rgba(232,247,255,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(170,222,255,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       return true;
     });
@@ -5240,8 +5288,8 @@ const Chesper = (() => {
     }
     // Tuned for actual 116px desktop / 82px mobile CSS size (~5-6px silky visible idle wave)
     const amp = rm ? 0 : Math.min(22, (13.0 + spd / 42 + (held ? 4.5 : 0)) * (G.tailMul || 1));
+    G.wispAmp = rm ? 0 : Math.min(9, 4.2 + spd / 140 + (held ? 1.5 : 0));
     ctx.clearRect(0, 0, w, h);
-    drawWisps(ctx, w, h, dt, ts, rm, spd);
     const form = G.formImg && G.formImg.complete && G.formImg.naturalWidth ? G.formImg : null;
     const curImg = form || ((G.imgs[G.cvFace] && G.imgs[G.cvFace].complete && G.imgs[G.cvFace].naturalWidth) ? G.imgs[G.cvFace] : G.imgs.idle);
     const prevImg = form ? null : ((G.cvPrev && G.imgs[G.cvPrev] && G.imgs[G.cvPrev].complete && G.imgs[G.cvPrev].naturalWidth) ? G.imgs[G.cvPrev] : null);

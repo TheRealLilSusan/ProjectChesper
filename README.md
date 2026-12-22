@@ -52,5 +52,5 @@ Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions 
 
 
 ### Fluid Ghost Motion
-- The whole body now moves like smoke: every 2px strip of the sprite gets a traveling sway, a slow drift wave and a breathing width ripple (head nearly still, tail streaming).
-- Soft ectoplasm wisps rise from his tail, a faint blurred afterimage trails him while he moves, and his translucency gently shimmers. `prefers-reduced-motion` draws him still.
+- Per-pixel ghost warp: the solid core (face, chest, hat) stays still while the thin cloud wisps on his shoulders, arms and edges ripple and flow, and his tail streams with a traveling wave.
+- A faint blurred afterimage trails him while he moves, and his translucency gently shimmers. Celebration twirls are a sideways pirouette (no upside-down flips). `prefers-reduced-motion` draws him still.
