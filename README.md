@@ -58,3 +58,9 @@ Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions 
 ### Age-Based Voice & Movement
 - Each stage plays the same Gentle voice clips at its own pitch and pace (Baby higher and quicker, Knight lower, Elder lowest and slowest), switching as soon as the stage changes in Settings.
 - Movement by age: Baby zips all over the screen, Squire is lively, Knight moves steadily, Elder drifts slowly and mostly stays put. Wisps billow outward more strongly on the older, bigger forms.
+
+### First Visit, Emotions & Carrying
+- **Grave intro:** first-time visitors see Chesper's grave under a moonlit sky. Tap it and he rises, thanks you for waking him, offers to coach you, then asks for your chess.com username or whether it's your first time. Shown once (`ct:cgIntroDone`); add `?intro=1` to replay it.
+- **Emotion sprites per age:** Squire, Knight and Elder each have cheer, sad, shocked and thinking sprites (Gemini-drawn) that swap in with his reactions.
+- **Carrying by age:** Baby drags pieces along behind him, Squire carries them in front, Knight hoists them to his chest, and Elder slings them over his shoulder on his back.
+- **Personality:** lines use relaxed slang and blunt, tough-love feedback on mistakes, with a tip on what to do better.
