@@ -45,7 +45,12 @@ Everything runs locally in your browser. Stockfish 10 asm.js analyzes positions 
 - Your badge stays **steady** on your destination square through Chesper's reply move and redraws, clearing/moving only on your next move, new game, takeback, or replay step.
 
 ### Chesper Elo Evolution System (4-Pass Refined)
-- **Pass 1 — Pixel-anchored gothic SVG art:** Measured across `idle`, `happy`, `cheer`, `think_chin`, `wave`, and `sad` (`hat_top` at `34.0%, 2.3%`, cloud curl at `48%, 12%`, `tail_tip` at `39.8%, 97.3%`). **Baby** (0–799) wears a frost-blue halo & curled star tuft; **Squire** (800–1199) wears a layered silver plume + trailing scarf ribbon; **Knight** (1200–1599) wears a gold crest diamond + shoulder aura arcs; **Elder** (1600+) wears an ornate floating royal crown with inset frost gem, twin counter-rotating arcane starlight rune rings, and a royal cape shimmer.
-- **Pass 2 — Stage physics & motion personality:** Each tier scales glide frequency, horizontal figure-8 width, bob height, squash/stretch elasticity, tail wave speed, and dual-harmonic ripple (`Elder` glides wide and regal; `Baby` hops briskly). Plume/ribbon trail `vx`, crown bobs out of phase, and rune ring pulses with live voice RMS.
+- **Evolved bodies:** Chesper actually grows up as your Elo rises. **Baby** (0–799) is the original 15-expression sprite set with a frost halo; **Squire** (800–1199) is a taller teen; **Knight** (1200–1599) is a broad, muscular adult with frost wisps off his shoulders; **Elder** (1600+) is a huge old Chesper with a long cloud beard and starlight inside him. Evolved stages are single-pose 256×256 WebP sprites embedded in `index.html`.
+- **Pass 2 — Stage physics & motion personality:** Each tier scales glide frequency, horizontal figure-8 width, bob height, squash/stretch elasticity, tail wave speed, and dual-harmonic ripple (`Elder` glides wide and regal; `Baby` hops briskly). 
 - **Pass 3 — Progression UX & preview:** **Chesper Evolution** in **Board and sound** settings shows a stage mini-icon, **Elo progress bar** to the next tier, current vs. peak Elo, `+X today` gain badge, `Auto / Baby / Squire / Knight / Elder` live preview buttons, smooth cross-stage morph spring, and a **Test Level-Up** button.
-- **Pass 4 — Audit & polish:** Light mode contrast styles, Elder `1.16×` viewport top-margin safety clamp, full `prefers-reduced-motion` static fallback, flip-safe accessory transforms, and anti-tilt `peakElo` locking.
+- **Pass 4 — Audit & polish:** Light mode contrast styles, Elder `1.16×` viewport top-margin safety clamp, full `prefers-reduced-motion` static fallback, and anti-tilt `peakElo` locking.
+
+
+### Fluid Ghost Motion
+- The whole body now moves like smoke: every 2px strip of the sprite gets a traveling sway, a slow drift wave and a breathing width ripple (head nearly still, tail streaming).
+- Soft ectoplasm wisps rise from his tail, a faint blurred afterimage trails him while he moves, and his translucency gently shimmers. `prefers-reduced-motion` draws him still.
