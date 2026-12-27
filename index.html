@@ -807,6 +807,13 @@ html[data-tab="vs"] .tabbar .day{visibility:hidden}
 @media(max-width:800px){html[data-tab="vs"] .tabbar .day{display:none}}
 .vsg{margin-top:20px;display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:40px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
 .vsplay .boardbox{padding:4px 0}
+.vseval{position:relative;height:24px;margin:2px 0 6px;border-radius:999px;overflow:hidden;background:rgba(242,201,107,.22);box-shadow:inset 0 0 0 1px var(--line)}
+.vseval i{position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#5aa9e6,#7ec8ff);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.vseval span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
+.vscap{display:inline-flex;align-items:center;gap:1px;margin-left:8px;font-size:17px;line-height:1;font-weight:400;letter-spacing:-2px}
+.vscap .pw{color:#f4f4f4;text-shadow:0 0 1px #000,0 0 1px #000}
+.vscap .pb{color:#151922;text-shadow:0 0 1px #dfe6f2,0 0 1px #dfe6f2,0 0 2px #dfe6f2}
+.vscap b{margin-left:6px;font-size:12.5px;font-weight:800;letter-spacing:0;color:var(--soft)}
 .vsbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;font-weight:700;color:var(--ink)}
 .vsbar .who{display:flex;align-items:center;gap:8px}
 .vsbar .thinking,.vsbar .yourturn{font-size:14px;font-weight:700;padding:3px 12px;border-radius:999px}
@@ -5808,14 +5815,14 @@ function renderVs(){
 function vsStart(){
   if(window.CT_CG && CT_CG.cancelCarry) CT_CG.cancelCarry();
   const side = VS.side === 'r' ? (Math.random() < .5 ? 'w' : 'b') : VS.side;
-  Object.assign(VS, {on:true, me:side, chess:new Chess(), busy:false, before:null, log:[], over:null, gen:VS.gen+1, hint:null, feed:null, badge:null, rv:null, rc:null, said:{}, lastA:null, quiet:0, teach:null, tips:{}});
-  $('#vs').innerHTML = '<section class="vsg"><div class="vsplay"><div class="vsbar" id="vstop"></div><div class="boardbox"><div class="board" id="vsboard"></div></div><div class="vsbar" id="vsbot"></div><div class="vsmoves" id="vsmoves"></div></div><div class="vsside" id="vsside"></div></section>';
+  Object.assign(VS, {ev:null, on:true, me:side, chess:new Chess(), busy:false, before:null, log:[], over:null, gen:VS.gen+1, hint:null, feed:null, badge:null, rv:null, rc:null, said:{}, lastA:null, quiet:0, teach:null, tips:{}});
+  $('#vs').innerHTML = '<section class="vsg"><div class="vsplay"><div class="vsbar" id="vstop"></div><div class="vseval" id="vseval" role="meter" aria-label="Who is winning"><i></i><span>Even game</span></div><div class="boardbox"><div class="board" id="vsboard"></div></div><div class="vsbar" id="vsbot"></div><div class="vsmoves" id="vsmoves"></div></div><div class="vsside" id="vsside"></div></section>';
   VS.pb = PlayBoard($('#vsboard')); VS.pb.onMove = vsMove;
   VS.pb.set(VS.chess.fen(), {flip: side === 'b', side: side === 'w' ? 'w' : null, extra:{}});
   Snd.play('start');
   Chesper.react('vs', {k:'vstart'});
   vsDraw();
-  VS.before = getEngine().evaluate(VS.chess.fen(), 9).catch(() => null);
+  VS.before = getEngine().evaluate(VS.chess.fen(), 9).catch(() => null); VS.before.then(vsEvalSet);
   if(side === 'b') setTimeout(() => vsChesper(VS.gen), 900);
 }
 /* Easy mode teaching: Chesper explains each of his moves in plain words */
@@ -5871,6 +5878,40 @@ function vsExplain(fen0, mv, fen1, nMoves){
   if(!VS.tips[mv.piece]){ VS.tips[mv.piece] = 1; out.tip = VS_TIP[mv.piece]; }
   return out;
 }
+/* live who's-winning bar and captured pieces */
+const VS_GLYPH = {p:'♟', n:'♞', b:'♝', r:'♜', q:'♛'}, VS_START_N = {p:8, n:2, b:2, r:2, q:1};
+function vsMat(fen){
+  const cnt = {w:{p:0,n:0,b:0,r:0,q:0}, b:{p:0,n:0,b:0,r:0,q:0}};
+  for(const ch of fen.split(' ')[0]){ const l = ch.toLowerCase(); if(cnt.w[l] != null) cnt[ch === l ? 'b' : 'w'][l]++; }
+  const val = c => cnt[c].p + 3*cnt[c].n + 3*cnt[c].b + 5*cnt[c].r + 9*cnt[c].q;
+  const lost = c => 'qrbnp'.split('').flatMap(t => Array(Math.max(0, VS_START_N[t] - cnt[c][t])).fill(t));
+  return {took:{w: lost('b'), b: lost('w')}, diff: val('w') - val('b')};
+}
+function vsCapHtml(color){
+  if(!VS.chess) return '';
+  const m = vsMat(VS.chess.fen()), took = m.took[color], lead = color === 'w' ? m.diff : -m.diff, cls = color === 'w' ? 'pb' : 'pw';
+  if(!took.length && lead <= 0) return '';
+  return '<span class="vscap" aria-label="Captured pieces">'+took.map(t => '<span class="'+cls+'">'+VS_GLYPH[t]+'</span>').join('')+(lead > 0 ? '<b>+'+lead+'</b>' : '')+'</span>';
+}
+function vsEvalSet(e){ if(e){ VS.ev = e; vsEvalDraw(); } }
+function vsEvalDraw(){
+  const el = document.getElementById('vseval'); if(!el || !VS.chess) return;
+  const e = VS.ev, me = VS.me;
+  let pct = 50, txt = 'Even game';
+  if(e){
+    const w = vsWc(e, me);
+    pct = Math.round(50 + 50 * w);
+    if(e.mate != null && e.mate !== 0){ const mine = (e.mate > 0) === (me === 'w'); txt = (mine ? 'You have' : 'Chesper has') + ' mate in ' + Math.abs(e.mate); pct = mine ? 100 : 0; }
+    else if(e.mate === 0 || VS.chess.game_over()){ txt = VS.chess.in_checkmate() ? (VS.chess.turn() === me ? 'Checkmate, Chesper wins' : 'Checkmate, you win') : 'Draw'; if(VS.chess.in_checkmate()) pct = VS.chess.turn() === me ? 0 : 100; }
+    else {
+      const sc = (me === 'w' ? 1 : -1) * (e.cp || 0) / 100, a = Math.abs(sc).toFixed(1);
+      txt = Math.abs(sc) < 0.5 ? 'Even game' : sc > 0 ? (sc > 3 ? 'You\u2019re winning +' : 'You\u2019re ahead +') + a : (sc < -3 ? 'Chesper\u2019s winning +' : 'Chesper\u2019s ahead +') + a;
+    }
+  }
+  el.querySelector('i').style.width = pct + '%';
+  el.querySelector('span').textContent = txt;
+  el.setAttribute('aria-valuenow', pct); el.setAttribute('aria-valuetext', txt);
+}
 function vsSay(k, o){ VS.quiet = 0; Chesper.react('vs', Object.assign({k}, o || {})); }
 function vsSan(fen, uci){ try{ const c = new Chess(fen); const m = c.move({from:uci.slice(0,2), to:uci.slice(2,4), promotion:uci[4]||'q'}); return m ? m.san : uci; }catch(e){ return uci; } }
 const VS_GRADE = {best:['Best','vbest','good'], good:['Good','vgood','good'], ok:['OK','vgood','ok'], inacc:['Inaccuracy','vinacc','in'], mistake:['Mistake','vmistake','mi'], blunder:['Blunder','vblunder','bl']};
@@ -5909,6 +5950,7 @@ async function vsMove(uci){
   const fen1 = VS.chess.fen();
   const b = await VS.before; const a = await getEngine().evaluate(fen1, 9);
   if(gen !== VS.gen) return;
+  vsEvalSet(a);
   const drop = (vsWc(b, VS.me) - vsWc(a, VS.me))/2;
   const g = b && uciMatch(b.best, uci) ? 'best' : drop < .035 ? 'good' : drop < .125 ? 'ok' : drop < .21 ? 'inacc' : drop < .31 ? 'mistake' : 'blunder';
   entry.grade = g; entry.drop = Math.max(0, drop); entry.wb = vsWc(b, VS.me); entry.wa = vsWc(a, VS.me); VS.lastA = entry.wa;
@@ -5960,7 +6002,7 @@ async function vsChesper(gen){
   if(vsEnd()) return;
   if(sac){ VS.said.sacAt = Date.now(); vsSay('vsac'); }
   else if(easy) vsSay(VS.teach.k);
-  VS.before = getEngine().evaluate(VS.chess.fen(), 9).catch(() => null);
+  VS.before = getEngine().evaluate(VS.chess.fen(), 9).catch(() => null); VS.before.then(vsEvalSet);
   const prev = VS.lastA;
   VS.before.then(e => {
     if(gen !== VS.gen || !VS.on || !e) return;
@@ -6058,8 +6100,8 @@ function vsDraw(){
   const side = $('#vsside'); if(!side) return;
   const lv = vsLevel(), my = VS.chess ? VS.chess.turn() === VS.me : false, F = VS.feed, G = F && VS_GRADE[F.g];
   const name = c => c === VS.me ? 'You' : 'Chesper';
-  $('#vstop').innerHTML = '<span class="who"><i class="cgdot"></i>Chesper, '+esc(lv.name)+'</span>'+(VS.on && !my ? '<span class="thinking">thinking…</span>' : '');
-  $('#vsbot').innerHTML = '<span class="who">You, '+(VS.me === 'w' ? 'White' : 'Black')+'</span>'+(VS.on && my && !VS.busy ? '<span class="yourturn">your move</span>' : '');
+  $('#vstop').innerHTML = '<span class="who"><i class="cgdot"></i>Chesper, '+esc(lv.name)+vsCapHtml(VS.me === 'w' ? 'b' : 'w')+'</span>'+(VS.on && !my ? '<span class="thinking">thinking…</span>' : '');
+  $('#vsbot').innerHTML = '<span class="who">You, '+(VS.me === 'w' ? 'White' : 'Black')+vsCapHtml(VS.me)+'</span>'+(VS.on && my && !VS.busy ? '<span class="yourturn">your move</span>' : '');
   let pairs = '', L = VS.log;
   const first = L.length && L[0].color === 'b';
   for(let i = 0, n = 1; i < L.length; n++){
@@ -6069,6 +6111,7 @@ function vsDraw(){
     pairs += '<li><b>'+n+'.</b>'+cell(w)+cell(bb)+'</li>';
   }
   $('#vsmoves').innerHTML = pairs ? '<ol>'+pairs+'</ol>' : '';
+  vsEvalDraw();
   const ml = $('#vsmoves ol'); if(ml) ml.scrollTop = ml.scrollHeight;
   let h = '<h2>Play Chesper</h2>';
   if(VS.over && VS.rv) h += vsRvHtml();
@@ -6102,7 +6145,7 @@ function vsDraw(){
     if(window.CT_CG && CT_CG.cancelCarry) CT_CG.cancelCarry();
     VS.chess.undo(); VS.chess.undo(); VS.log.splice(-2); VS.feed = null; VS.badge = null; VS.gen++; VS.lastA = null;
     VS.pb.set(VS.chess.fen(), {side: VS.me, extra:{chk: checkSq(VS.chess)}});
-    VS.before = getEngine().evaluate(VS.chess.fen(), 9).catch(() => null); vsDraw();
+    VS.before = getEngine().evaluate(VS.chess.fen(), 9).catch(() => null); VS.before.then(vsEvalSet); vsDraw();
   });
 }
 function confirmLite(sel){
